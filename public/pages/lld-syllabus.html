@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LLD Interview Question Bank</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
+  .page{max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+  .hero{text-align:center;margin-bottom:2rem}
+  .hero h1{font-size:26px;font-weight:600;color:#1a1a1a}
+  .hero p{font-size:14px;color:#666;margin-top:6px}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:2rem}
+  .stat{background:#fff;border-radius:10px;border:0.5px solid #e0e0d8;padding:14px;text-align:center}
+  .stat-n{font-size:26px;font-weight:600;color:#1a1a1a}
+  .stat-l{font-size:12px;color:#888;margin-top:3px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem;border-bottom:1px solid #e0e0d8;padding-bottom:12px}
+  .tab{padding:7px 16px;border-radius:8px;border:0.5px solid #ccc;font-size:13px;cursor:pointer;color:#555;background:#fff;transition:all .15s;font-family:inherit}
+  .tab:hover{background:#f0f0ea}
+  .tab.active{background:#e8f0fb;color:#1a5fbd;border-color:#a8c0e8;font-weight:600}
+  .filters{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+  .filters label{font-size:13px;color:#666}
+  .filters select{font-size:13px;padding:6px 10px;border-radius:8px;border:0.5px solid #ccc;background:#fff;color:#1a1a1a;font-family:inherit;cursor:pointer}
+  .section{margin-bottom:2rem}
+  .section-title{font-size:16px;font-weight:600;color:#1a1a1a;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .badge{font-size:11px;padding:2px 9px;border-radius:99px;font-weight:600}
+  .badge-blue{background:#e8f0fb;color:#1a5fbd}
+  .badge-green{background:#e6f4ea;color:#1e6e3a}
+  .badge-amber{background:#fef3d8;color:#a05c00}
+  .badge-red{background:#fdecea;color:#b71c1c}
+  .card{background:#fff;border:0.5px solid #e0e0d8;border-radius:12px;overflow:hidden;margin-bottom:12px}
+  .col-header{display:grid;grid-template-columns:1fr 180px 130px;padding:8px 16px;gap:12px;background:#f8f8f4;border-bottom:0.5px solid #e8e8e0}
+  .col-header span{font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.06em}
+  .q-row{display:grid;grid-template-columns:1fr 180px 130px;align-items:start;padding:13px 16px;border-bottom:0.5px solid #f0f0ea;gap:12px;transition:background .12s}
+  .q-row:last-child{border-bottom:none}
+  .q-row:hover{background:#fafaf6}
+  .q-text{font-size:14px;color:#1a1a1a;line-height:1.55}
+  .q-topic{font-size:12px;color:#888;margin-top:4px}
+  .companies{display:flex;flex-wrap:wrap;gap:4px}
+  .co{font-size:11px;padding:2px 7px;border-radius:99px;border:0.5px solid #ddd;color:#555;white-space:nowrap;background:#fafafa}
+  .freq-bar{display:flex;align-items:center;gap:7px}
+  .freq-label{font-size:12px;color:#666;min-width:48px;text-align:right}
+  .bar{height:6px;border-radius:3px;flex:1;background:#eee}
+  .bar-fill{height:6px;border-radius:3px}
+  .heat-high .bar-fill{background:#1e6e3a}
+  .heat-med .bar-fill{background:#a05c00}
+  .heat-low .bar-fill{background:#888}
+  .empty{color:#999;font-size:14px;padding:1.5rem 0;text-align:center}
+  /* Overview styles */
+  .topic-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:2rem}
+  .topic-cat{background:#fff;border:0.5px solid #e0e0d8;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.02)}
+  .topic-cat-title{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0ea;display:flex;align-items:center;}
+  .topic-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .topic-item{font-size:13px;color:#444;display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+  .topic-item::before{content:"•";color:#1a5fbd;font-weight:bold;margin-top:0px}
+  @media(max-width:600px){
+    .q-row,.col-header{grid-template-columns:1fr}
+    .companies,.freq-bar{display:none}
+    .col-header span:not(:first-child){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <h1>LLD Interview Question Bank</h1>
+    <p>Amazon DSE-2, MAANG &amp; top-tier companies &middot; Sourced from interview reports &amp; frequency data</p>
+  </div>
+
+  <div class="summary-grid">
+    <div class="stat"><div class="stat-n" id="total-q">0</div><div class="stat-l">Questions</div></div>
+    <div class="stat"><div class="stat-n">8</div><div class="stat-l">Companies</div></div>
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">Topics</div></div>
+    <div class="stat"><div class="stat-n">12</div><div class="stat-l">High-freq picks</div></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="filters" id="filters-container">
+    <label>Filter:</label>
+    <select id="freq-filter">
+      <option value="all">All frequencies</option>
+      <option value="high">High only</option>
+      <option value="med">Medium only</option>
+      <option value="low">Low only</option>
+    </select>
+    <select id="co-filter"><option value="all">All companies</option></select>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<script>
+const DATA = {
+  oops: {
+    label: "OOPS",
+    color: "badge-blue",
+    sections: [
+      {
+        title: "Core concepts",
+        questions: [
+          {q:"Design a class hierarchy for a vehicle rental system (Car, Truck, Bike) with polymorphic pricing",topic:"Inheritance & Polymorphism",freq:"high",cos:["Amazon","Google","Microsoft"]},
+          {q:"Implement a generic Stack/Queue with thread safety using encapsulation",topic:"Encapsulation",freq:"high",cos:["Amazon","JPMorgan","Salesforce"]},
+          {q:"Design an immutable class for a Money or Currency object",topic:"Encapsulation",freq:"med",cos:["Google","Goldman Sachs"]},
+          {q:"Explain and implement the difference between composition and inheritance — design a Logger with pluggable handlers",topic:"Inheritance & Composition",freq:"high",cos:["Amazon","Microsoft","Meta"]},
+          {q:"Design a Shape hierarchy — Circle, Rectangle, Triangle — with polymorphic area() and perimeter()",topic:"Polymorphism",freq:"high",cos:["Amazon","Google","Apple","Salesforce"]},
+          {q:"Implement an interface-based plugin system for a payment gateway",topic:"Interfaces & Abstract classes",freq:"high",cos:["Amazon","Stripe","Salesforce","JPMorgan"]},
+          {q:"Apply all 5 SOLID principles to a notification system (Email, SMS, Push)",topic:"SOLID principles",freq:"high",cos:["Amazon","Google","Microsoft","Meta"]},
+          {q:"Refactor a God class — split a 1000-line OrderManager into SRP-compliant classes",topic:"SOLID principles",freq:"med",cos:["Amazon","Uber","Flipkart"]},
+          {q:"Design an abstract Animal class with Flyable and Swimmable interfaces; avoid diamond problem",topic:"Interfaces & Abstract classes",freq:"med",cos:["Google","Microsoft","Apple"]},
+          {q:"Create a Builder pattern for constructing complex HTTP request objects",topic:"Classes & Objects",freq:"high",cos:["Amazon","Google","Salesforce"]},
+        ]
+      }
+    ]
+  },
+  patterns: {
+    label: "Design Patterns",
+    color: "badge-green",
+    sections: [
+      {
+        title: "Creational",
+        badge: "badge-green",
+        questions: [
+          {q:"Implement a thread-safe Singleton for a database connection pool",topic:"Singleton",freq:"high",cos:["Amazon","Google","Microsoft","JPMorgan"]},
+          {q:"Design an Abstract Factory for cross-platform UI components (Windows vs Mac buttons/checkboxes)",topic:"Factory",freq:"high",cos:["Amazon","Meta","Salesforce"]},
+          {q:"Build a Pizza ordering system using the Builder pattern with validation",topic:"Builder",freq:"high",cos:["Amazon","Google","Uber","Zomato"]},
+          {q:"Implement Prototype pattern for a document cloning system",topic:"Prototype",freq:"low",cos:["Microsoft","Salesforce"]},
+        ]
+      },
+      {
+        title: "Structural",
+        badge: "badge-blue",
+        questions: [
+          {q:"Design an Adapter between a legacy XML payment API and a new JSON system",topic:"Adapter",freq:"high",cos:["Amazon","JPMorgan","Goldman Sachs"]},
+          {q:"Implement a logging Decorator that adds timestamps, retry, and metrics to any service",topic:"Decorator",freq:"high",cos:["Amazon","Google","Meta","Uber"]},
+          {q:"Build a file system using the Composite pattern (files and folders with uniform interface)",topic:"Composite",freq:"med",cos:["Amazon","Microsoft","Apple"]},
+          {q:"Design a Facade for a complex hotel booking subsystem (rooms, payment, confirmation)",topic:"Facade",freq:"med",cos:["Amazon","Booking.com","Salesforce"]},
+          {q:"Implement a Proxy pattern for lazy-loading and access control of a heavy image resource",topic:"Proxy",freq:"med",cos:["Google","Microsoft","Meta"]},
+        ]
+      },
+      {
+        title: "Behavioral",
+        badge: "badge-amber",
+        questions: [
+          {q:"Design an event-driven notification system using Observer pattern (user subscribes to topics)",topic:"Observer",freq:"high",cos:["Amazon","Google","Meta","Salesforce","Uber"]},
+          {q:"Implement Strategy pattern for a sorting engine that switches algorithms at runtime",topic:"Strategy",freq:"high",cos:["Amazon","Google","Microsoft","JPMorgan"]},
+          {q:"Build a vending machine using the State pattern (idle, has_money, dispensing, out_of_stock)",topic:"State",freq:"high",cos:["Amazon","Google","Microsoft","Apple","Meta"]},
+          {q:"Design a Chain of Responsibility for an ATM cash-withdrawal handler (100, 50, 20 notes)",topic:"Chain of Responsibility",freq:"high",cos:["Amazon","JPMorgan","Goldman Sachs","Paytm"]},
+          {q:"Implement a Command pattern for an undo/redo text editor",topic:"Command",freq:"med",cos:["Microsoft","Apple","Adobe"]},
+          {q:"Design an Iterator for a custom tree data structure",topic:"Iterator",freq:"low",cos:["Google","Amazon"]},
+        ]
+      }
+    ]
+  },
+  problems: {
+    label: "Interview Problems",
+    color: "badge-amber",
+    sections: [
+      {
+        title: "Beginner",
+        badge: "badge-green",
+        questions: [
+          {q:"Design a Parking Lot system — support multiple vehicle types, levels, and payment",topic:"Parking Lot",freq:"high",cos:["Amazon","Google","Microsoft","Uber","Ola","JPMorgan"]},
+          {q:"Design Snake & Ladder game — OOP model with dice, board, players, and game loop",topic:"Snake & Ladder",freq:"high",cos:["Amazon","Google","Flipkart","Paytm","Juspay"]},
+          {q:"Design Tic-Tac-Toe — extendable to N×N board, multiple players, and win-check",topic:"Tic Tac Toe",freq:"high",cos:["Amazon","Microsoft","Walmart","Atlassian"]},
+          {q:"Design a Library Management System — books, members, checkout, overdue fines",topic:"Library Management",freq:"high",cos:["Amazon","Salesforce","Infosys","Capgemini"]},
+          {q:"Design a Pen/Pencil class system with refillable ink and extensible parts",topic:"Pen/Pencil",freq:"med",cos:["Amazon","Microsoft","Thoughtworks"]},
+          {q:"Design a Bookstore — inventory, cart, discounts, and order management",topic:"Bookstore",freq:"med",cos:["Amazon","Flipkart","Walmart"]},
+        ]
+      },
+      {
+        title: "Intermediate",
+        badge: "badge-amber",
+        questions: [
+          {q:"Design an Elevator System — multiple lifts, requests, scheduling algorithm (SCAN/LOOK)",topic:"Elevator System",freq:"high",cos:["Amazon","Google","Microsoft","Goldman Sachs","Salesforce"]},
+          {q:"Design a Rate Limiter — support Token Bucket and Fixed Window algorithms",topic:"Rate Limiter",freq:"high",cos:["Amazon","Google","Meta","Cloudflare","Stripe"]},
+          {q:"Design Splitwise — expense splitting, settlement, and balance calculation",topic:"Splitwise",freq:"high",cos:["Amazon","Google","Uber","Grab","Paytm"]},
+          {q:"Design an LRU Cache with O(1) get and put using HashMap + Doubly Linked List",topic:"LRU Cache",freq:"high",cos:["Amazon","Google","Microsoft","Meta","Apple","Uber"]},
+          {q:"Design a Food Delivery App (Zomato/Swiggy) — restaurants, menu, orders, delivery tracking",topic:"Food Delivery",freq:"high",cos:["Amazon","Zomato","Swiggy","Uber Eats","DoorDash"]},
+          {q:"Design a Hotel Management System — rooms, booking, availability, cancellation",topic:"Hotel Booking",freq:"high",cos:["Amazon","Booking.com","Expedia","Airbnb"]},
+          {q:"Design an ATM machine — card authentication, cash withdrawal, balance inquiry",topic:"ATM Machine",freq:"med",cos:["JPMorgan","Goldman Sachs","Amazon","Paytm"]},
+          {q:"Design an Online Shopping Cart with concurrent modifications and inventory lock",topic:"Shopping Cart",freq:"med",cos:["Amazon","Flipkart","Walmart","Shopify"]},
+          {q:"Design a Ride-Sharing system (Uber/Ola) — matching, tracking, fare calculation",topic:"Ride Sharing",freq:"high",cos:["Uber","Ola","Amazon","Lyft","Grab"]},
+          {q:"Design a Pub-Sub messaging system with topics, subscribers, and at-least-once delivery",topic:"Pub-Sub",freq:"high",cos:["Amazon","Google","Microsoft","Salesforce","LinkedIn"]},
+        ]
+      },
+      {
+        title: "Advanced",
+        badge: "badge-red",
+        questions: [
+          {q:"Design Chess — piece hierarchy, move validation, check/checkmate detection, game state",topic:"Chess",freq:"high",cos:["Amazon","Google","Microsoft","Apple","Goldman Sachs"]},
+          {q:"Design a Pub-Sub Messaging Queue (like Kafka lite) — partitions, consumer groups, offset",topic:"Pub-Sub Messaging Queue",freq:"high",cos:["Amazon","Google","LinkedIn","Meta","Confluent"]},
+          {q:"Design an API Rate Limiter service — distributed, multi-tenant, sliding window log",topic:"API Rate Limiter",freq:"high",cos:["Amazon","Google","Stripe","Cloudflare","Twilio"]},
+          {q:"Design a Movie Ticket Booking system (BookMyShow) — seats, concurrent booking, payment",topic:"Movie Ticket Booking",freq:"high",cos:["Amazon","Google","BookMyShow","Paytm","Microsoft"]},
+          {q:"Design a Log Aggregation system — collect, parse, store, and query logs at scale",topic:"Log Aggregation",freq:"med",cos:["Amazon","Google","Splunk","Datadog","Meta"]},
+          {q:"Design a URL Shortener with analytics — hashing strategy, expiry, click tracking",topic:"URL Shortener",freq:"high",cos:["Amazon","Google","Microsoft","Twitter","Bitly"]},
+          {q:"Design a Concurrent Task Scheduler with priorities, dependencies, and retry logic",topic:"Task Scheduler",freq:"med",cos:["Amazon","Google","Microsoft","Airbnb","Netflix"]},
+          {q:"Design an In-Memory Database (like Redis) — key-value store, TTL, LRU eviction",topic:"In-Memory DB",freq:"med",cos:["Amazon","Google","Meta","LinkedIn","Uber"]},
+        ]
+      }
+    ]
+  }
+};
+
+const tabs = ["overview", ...Object.keys(DATA)];
+let activeTab = "overview";
+let freqFilter = "all";
+let coFilter = "all";
+
+function allCos() {
+  const s = new Set();
+  tabs.forEach(t => DATA[t].sections.forEach(sec => sec.questions.forEach(q => q.cos.forEach(c => s.add(c)))));
+  return [...s].sort();
+}
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = tabs.map(t => {
+    let label = t === "overview" ? "📋 Topics Syllabus" : DATA[t].label;
+    return `<button class="tab${t === activeTab ? " active" : ""}" onclick="setTab('${t}')">${label}</button>`;
+  }).join("");
+}
+
+function setTab(t) { activeTab = t; renderTabs(); renderContent(); }
+
+function freqPct(f) { return f === "high" ? 90 : f === "med" ? 55 : 25; }
+function freqLabel(f) { return f === "high" ? "High" : f === "med" ? "Medium" : "Low"; }
+function freqCls(f) { return f === "high" ? "heat-high" : f === "med" ? "heat-med" : "heat-low"; }
+
+function renderContent() {
+  const filtersContainer = document.getElementById("filters-container");
+  if (activeTab === "overview") {
+    filtersContainer.style.display = "none";
+    let html = `<div class="topic-board">`;
+    let totalTopics = 0;
+    Object.keys(DATA).forEach(key => {
+      const cd = DATA[key];
+      let topicsSet = new Set();
+      cd.sections.forEach(sec => sec.questions.forEach(q => topicsSet.add(q.topic)));
+      
+      html += `<div class="topic-cat">
+        <div class="topic-cat-title">${cd.label} <span class="badge ${cd.color}" style="font-size:10px; margin-left:auto">${topicsSet.size} Topics</span></div>
+        <ul class="topic-list">`;
+      Array.from(topicsSet).forEach(topic => {
+        html += `<li class="topic-item">${topic}</li>`;
+      });
+      html += `</ul></div>`;
+      totalTopics += topicsSet.size;
+    });
+    html += `</div>`;
+    document.getElementById("content").innerHTML = html;
+    document.getElementById("total-q").textContent = totalTopics;
+    document.getElementById("total-q").nextElementSibling.textContent = "Topics Listed";
+    return;
+  }
+  
+  filtersContainer.style.display = "flex";
+  document.getElementById("total-q").nextElementSibling.textContent = "Questions";
+
+  const td = DATA[activeTab];
+  let total = 0;
+  const html = td.sections.map(sec => {
+    const qs = sec.questions.filter(q => {
+      if (freqFilter !== "all" && q.freq !== freqFilter) return false;
+      if (coFilter !== "all" && !q.cos.includes(coFilter)) return false;
+      return true;
+    });
+    total += qs.length;
+    if (!qs.length) return "";
+    return `<div class="section">
+      <div class="section-title">${sec.title} <span class="badge ${sec.badge || td.color}">${qs.length} questions</span></div>
+      <div class="card">
+        <div class="col-header"><span>Question</span><span>Companies</span><span>Frequency</span></div>
+        ${qs.map(q => `
+        <div class="q-row">
+          <div><div class="q-text">${q.q}</div><div class="q-topic">${q.topic}</div></div>
+          <div class="companies">${q.cos.map(c => `<span class="co">${c}</span>`).join("")}</div>
+          <div class="freq-bar ${freqCls(q.freq)}">
+            <div class="bar"><div class="bar-fill" style="width:${freqPct(q.freq)}%"></div></div>
+            <span class="freq-label">${freqLabel(q.freq)}</span>
+          </div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("content").innerHTML = html ||
+    `<p class="empty">No questions match this filter.</p>`;
+  document.getElementById("total-q").textContent = total;
+}
+
+function initFilters() {
+  const sel = document.getElementById("co-filter");
+  allCos().forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c; sel.appendChild(o);
+  });
+  document.getElementById("freq-filter").onchange = e => { freqFilter = e.target.value; renderContent(); };
+  document.getElementById("co-filter").onchange = e => { coFilter = e.target.value; renderContent(); };
+}
+
+renderTabs();
+initFilters();
+renderContent();
+</script>
+</body>
+</html>

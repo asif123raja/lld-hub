@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UML Class Diagram – Complete Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0f1117;color:#e2e8f0;line-height:1.65}
+a{color:#7c86ff}
+header{background:linear-gradient(135deg,#1a1d2e 0%,#12151f 100%);border-bottom:1px solid #2a2d3e;padding:32px 24px;text-align:center}
+header h1{font-size:2rem;font-weight:700;background:linear-gradient(135deg,#7c86ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+header p{color:#94a3b8;font-size:.95rem}
+nav{display:flex;gap:0;overflow-x:auto;background:#13161f;border-bottom:1px solid #2a2d3e;padding:0 16px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{padding:14px 20px;border:none;background:none;color:#64748b;cursor:pointer;font-size:.85rem;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;transition:.2s;font-family:'Inter',sans-serif}
+nav button.active{color:#7c86ff;border-bottom-color:#7c86ff}
+nav button:hover{color:#a5b4fc}
+.content{max-width:1100px;margin:0 auto;padding:32px 20px}
+.section{display:none}.section.active{display:block}
+.card{background:#1a1d2e;border:1px solid #2a2d3e;border-radius:14px;padding:28px;margin-bottom:24px}
+.card h2{font-size:1.15rem;font-weight:600;margin-bottom:14px;color:#f1f5f9}
+.card h3{font-size:.95rem;font-weight:600;margin:18px 0 10px;color:#cbd5e1}
+.card p,.card li{font-size:.9rem;color:#94a3b8;margin-bottom:8px}
+.card ul{margin-left:20px}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.75rem;font-weight:600;margin-bottom:14px}
+.badge.basic{background:#1e3a5f;color:#60a5fa}
+.badge.mid{background:#2d2a1e;color:#fbbf24}
+.badge.adv{background:#2a1e2e;color:#c084fc}
+.badge.interview{background:#1e2a1e;color:#4ade80}
+.tip{background:#1e2a3a;border-left:3px solid #7c86ff;padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.tip p{color:#a5b4fc;margin:0;font-size:.87rem}
+.dc{background:#12151f;border:1px solid #2a2d3e;border-radius:10px;padding:24px;margin:16px 0;overflow-x:auto;text-align:center}
+svg text{font-family:'Inter',sans-serif}
+code{font-family:'Fira Code',monospace;background:#12151f;border:1px solid #2a2d3e;border-radius:6px;padding:12px 16px;display:block;font-size:.82rem;color:#a5f3fc;white-space:pre;overflow-x:auto;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:12px}
+.box{background:#12151f;border:1px solid #2a2d3e;border-radius:8px;padding:14px}
+.box h4{font-size:.85rem;font-weight:600;color:#e2e8f0;margin-bottom:8px}
+.box p{font-size:.82rem;color:#64748b;margin:0}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.87rem}
+th{padding:10px 14px;background:#12151f;color:#7c86ff;text-align:left;font-weight:600;border-bottom:1px solid #2a2d3e}
+td{padding:10px 14px;color:#94a3b8;border-bottom:1px solid #1e2235}
+td:first-child{color:#f1f5f9;font-family:'Fira Code',monospace;font-weight:500}
+.interview{background:#0f1e12;border:1px solid #1a4a2e;border-radius:8px;padding:14px;margin-top:14px}
+.interview strong{color:#4ade80;font-size:.82rem;display:block;margin-bottom:6px}
+.interview p{color:#86efac;font-size:.83rem;margin:0}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>UML Class Diagram – Complete Tutorial</h1>
+  <p>From basics to complex interview-level relational diagrams · All visualized with SVG</p>
+</header>
+<nav>
+  <button class="nav-btn active" data-s="basics">1. Basics</button>
+  <button class="nav-btn" data-s="components">2. Components</button>
+  <button class="nav-btn" data-s="relations">3. Relationships</button>
+  <button class="nav-btn" data-s="multiplicity">4. Multiplicity</button>
+  <button class="nav-btn" data-s="advanced">5. Interfaces &amp; Abstract</button>
+  <button class="nav-btn" data-s="examples">6. Real-World Examples</button>
+</nav>
+<div class="content">

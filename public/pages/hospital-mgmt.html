@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System - UML Class Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .hms-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0066cc;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 15px;
+            color: #666;
+        }
+
+        .view-tabs {
+            display: flex;
+            gap: 0;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .view-tabs button {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            border-right: 1px solid #e0e0e0;
+            transition: all 0.2s ease;
+            min-width: 120px;
+        }
+
+        .view-tabs button:last-child {
+            border-right: none;
+        }
+
+        .view-tabs button.active {
+            color: #0066cc;
+            background: #f0f7ff;
+            border-bottom: 3px solid #0066cc;
+        }
+
+        .view-tabs button:hover {
+            background: #f9f9f9;
+            color: #0066cc;
+        }
+
+        .diagram-view {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .info-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0066cc;
+            margin-bottom: 1rem;
+        }
+
+        .info-card p {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .info-card strong {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+
+        .code-snippet {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: #1a1a1a;
+            margin: 1rem 0;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        .legend {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.75rem;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .legend-swatch {
+            width: 32px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid #d0d0d0;
+        }
+
+        @media (max-width: 768px) {
+            .view-tabs {
+                flex-wrap: wrap;
+            }
+
+            .view-tabs button {
+                flex: 0 1 auto;
+                padding: 0.75rem 1rem;
+                font-size: 12px;
+                min-width: 100px;
+            }
+
+            .diagram-view {
+                padding: 1rem;
+            }
+
+            header {
+                padding: 1.5rem 1rem;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            .hms-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hms-container">
+        <header>
+            <h1>Hospital Management System</h1>
+            <p>Complete UML Class Diagram with Implementation Details</p>
+        </header>
+
+        <div class="view-tabs">
+            <button class="active" data-tab="overview">System Overview</button>
+            <button data-tab="hierarchy">Class Hierarchy</button>
+            <button data-tab="detailed">Detailed Design</button>
+            <button data-tab="implementation">Implementation Code</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="diagram-view">
+                <svg width="100%" viewBox="0 0 1400 900" style="min-height: 900px;">
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                            <path d="M2 1L8 5L2 9" fill="none" stroke="#666" stroke-width="1" stroke-linecap="round"/>
+                        </marker>
+                        <marker id="arrow-hollow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                            <polygon points="2 1,8 5,2 9" fill="none" stroke="#666" stroke-width="1"/>
+                        </marker>
+                        <marker id="composition" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <polygon points="2 2,8 5,2 8" fill="#666"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Person (base class) -->
+                    <g>
+                        <rect x="550" y="20" width="140" height="100" fill="#f0f7ff" stroke="#0066cc" stroke-width="2" stroke-dasharray="3,3" rx="4"/>
+                        <line x1="550" y1="55" x2="690" y2="55" stroke="#0066cc" stroke-width="1"/>
+                        <text x="620" y="40" font-size="13" font-weight="600" fill="#0066cc" text-anchor="middle" font-style="italic">Person</text>
+                        <text x="560" y="70" font-size="11" fill="#666" font-style="italic">- personId: String</text>
+                        <text x="560" y="85" font-size="11" fill="#666" font-style="italic">- name: String</text>
+                        <text x="560" y="100" font-size="11" fill="#666" font-style="italic">- email: String</text>
+                    </g>
+
+                    <!-- Doctor -->
+                    <g>
+                        <rect x="200" y="180" width="160" height="140" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="200" y1="215" x2="360" y2="215" stroke="#999" stroke-width="1"/>
+                        <line x1="200" y1="250" x2="360" y2="250" stroke="#999" stroke-width="1"/>
+                        <text x="280" y="205" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Doctor</text>
+                        <text x="210" y="230" font-size="11" fill="#666">- licenseNo: String</text>
+                        <text x="210" y="245" font-size="11" fill="#666">- specialization: String</text>
+                        <text x="210" y="265" font-size="11" fill="#1a1a1a">+ consultPatient()</text>
+                        <text x="210" y="280" font-size="11" fill="#1a1a1a">+ prescribe()</text>
+                        <text x="210" y="295" font-size="11" fill="#1a1a1a">+ viewSchedule()</text>
+                    </g>
+
+                    <!-- Patient -->
+                    <g>
+                        <rect x="450" y="180" width="160" height="140" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="450" y1="215" x2="610" y2="215" stroke="#999" stroke-width="1"/>
+                        <line x1="450" y1="250" x2="610" y2="250" stroke="#999" stroke-width="1"/>
+                        <text x="530" y="205" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Patient</text>
+                        <text x="460" y="230" font-size="11" fill="#666">- medicalHistory: List</text>
+                        <text x="460" y="245" font-size="11" fill="#666">- allergies: String</text>
+                        <text x="460" y="265" font-size="11" fill="#1a1a1a">+ bookAppointment()</text>
+                        <text x="460" y="280" font-size="11" fill="#1a1a1a">+ viewRecords()</text>
+                        <text x="460" y="295" font-size="11" fill="#1a1a1a">+ payBill()</text>
+                    </g>
+
+                    <!-- Staff -->
+                    <g>
+                        <rect x="700" y="180" width="160" height="140" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="700" y1="215" x2="860" y2="215" stroke="#999" stroke-width="1"/>
+                        <line x1="700" y1="250" x2="860" y2="250" stroke="#999" stroke-width="1"/>
+                        <text x="780" y="205" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Staff</text>
+                        <text x="710" y="230" font-size="11" fill="#666">- employeeId: String</text>
+                        <text x="710" y="245" font-size="11" fill="#666">- department: String</text>
+                        <text x="710" y="265" font-size="11" fill="#1a1a1a">+ updateRecord()</text>
+                        <text x="710" y="280" font-size="11" fill="#1a1a1a">+ getSchedule()</text>
+                        <text x="710" y="295" font-size="11" fill="#1a1a1a">+ processInventory()</text>
+                    </g>
+
+                    <!-- Specialist (extends Doctor) -->
+                    <g>
+                        <rect x="950" y="180" width="160" height="140" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="950" y1="215" x2="1110" y2="215" stroke="#999" stroke-width="1"/>
+                        <line x1="950" y1="250" x2="1110" y2="250" stroke="#999" stroke-width="1"/>
+                        <text x="1030" y="205" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Specialist</text>
+                        <text x="960" y="230" font-size="11" fill="#666">- certification: String</text>
+                        <text x="960" y="245" font-size="11" fill="#666">- yearsExperience: int</text>
+                        <text x="960" y="265" font-size="11" fill="#1a1a1a">+ performSurgery()</text>
+                        <text x="960" y="280" font-size="11" fill="#1a1a1a">+ diagnose()</text>
+                        <text x="960" y="295" font-size="11" fill="#1a1a1a">+ prescribeTreatment()</text>
+                    </g>
+
+                    <!-- Inheritance lines -->
+                    <polyline points="360,210 400,210 400,130 550,130" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow-hollow)"/>
+                    <polyline points="530,210 530,130" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow-hollow)"/>
+                    <polyline points="780,210 780,130" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow-hollow)"/>
+                    <polyline points="1030,210 1000,210 1000,130 690,130" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow-hollow)"/>
+
+                    <!-- Appointment -->
+                    <g>
+                        <rect x="1200" y="180" width="160" height="140" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="1200" y1="215" x2="1360" y2="215" stroke="#999" stroke-width="1"/>
+                        <line x1="1200" y1="250" x2="1360" y2="250" stroke="#999" stroke-width="1"/>
+                        <text x="1280" y="205" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Appointment</text>
+                        <text x="1210" y="230" font-size="11" fill="#666">- appointmentId: String</text>
+                        <text x="1210" y="245" font-size="11" fill="#666">- dateTime: DateTime</text>
+                        <text x="1210" y="265" font-size="11" fill="#1a1a1a">+ reschedule()</text>
+                        <text x="1210" y="280" font-size="11" fill="#1a1a1a">+ cancel()</text>
+                        <text x="1210" y="295" font-size="11" fill="#1a1a1a">+ confirm()</text>
+                    </g>
+
+                    <!-- Relationships with Doctor and Patient -->
+                    <path d="M 360 250 L 1200 250" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <text x="750" y="245" font-size="10" fill="#666" text-anchor="middle">1 doctor schedules * appointments</text>
+
+                    <path d="M 610 250 L 1200 250" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <text x="850" y="265" font-size="10" fill="#666" text-anchor="middle">1 patient books * appointments</text>
+
+                    <!-- Ward -->
+                    <g>
+                        <rect x="100" y="430" width="160" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="100" y1="465" x2="260" y2="465" stroke="#999" stroke-width="1"/>
+                        <line x1="100" y1="500" x2="260" y2="500" stroke="#999" stroke-width="1"/>
+                        <text x="180" y="455" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Ward</text>
+                        <text x="110" y="480" font-size="11" fill="#666">- wardId: String</text>
+                        <text x="110" y="495" font-size="11" fill="#666">- capacity: int</text>
+                        <text x="110" y="515" font-size="11" fill="#1a1a1a">+ getAvailableBeds()</text>
+                        <text x="110" y="530" font-size="11" fill="#1a1a1a">+ addRoom()</text>
+                    </g>
+
+                    <!-- Room -->
+                    <g>
+                        <rect x="350" y="430" width="160" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="350" y1="465" x2="510" y2="465" stroke="#999" stroke-width="1"/>
+                        <line x1="350" y1="500" x2="510" y2="500" stroke="#999" stroke-width="1"/>
+                        <text x="430" y="455" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Room</text>
+                        <text x="360" y="480" font-size="11" fill="#666">- roomNumber: String</text>
+                        <text x="360" y="495" font-size="11" fill="#666">- status: RoomStatus</text>
+                        <text x="360" y="515" font-size="11" fill="#1a1a1a">+ checkAvailability()</text>
+                        <text x="360" y="530" font-size="11" fill="#1a1a1a">+ assignPatient()</text>
+                    </g>
+
+                    <!-- Composition line: Ward contains Room -->
+                    <path d="M 260 490 L 350 490" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#composition)"/>
+                    <text x="300" y="485" font-size="10" fill="#666" text-anchor="middle">1 ward has * rooms</text>
+
+                    <!-- MedicalRecord -->
+                    <g>
+                        <rect x="600" y="430" width="160" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="600" y1="465" x2="760" y2="465" stroke="#999" stroke-width="1"/>
+                        <line x1="600" y1="500" x2="760" y2="500" stroke="#999" stroke-width="1"/>
+                        <text x="680" y="455" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">MedicalRecord</text>
+                        <text x="610" y="480" font-size="11" fill="#666">- recordId: String</text>
+                        <text x="610" y="495" font-size="11" fill="#666">- diagnosis: String</text>
+                        <text x="610" y="515" font-size="11" fill="#1a1a1a">+ update()</text>
+                        <text x="610" y="530" font-size="11" fill="#1a1a1a">+ addTestResult()</text>
+                    </g>
+
+                    <!-- Prescription -->
+                    <g>
+                        <rect x="850" y="430" width="160" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="850" y1="465" x2="1010" y2="465" stroke="#999" stroke-width="1"/>
+                        <line x1="850" y1="500" x2="1010" y2="500" stroke="#999" stroke-width="1"/>
+                        <text x="930" y="455" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Prescription</text>
+                        <text x="860" y="480" font-size="11" fill="#666">- prescriptionId: String</text>
+                        <text x="860" y="495" font-size="11" fill="#666">- medications: List</text>
+                        <text x="860" y="515" font-size="11" fill="#1a1a1a">+ refill()</text>
+                        <text x="860" y="530" font-size="11" fill="#1a1a1a">+ updateDosage()</text>
+                    </g>
+
+                    <!-- Bill -->
+                    <g>
+                        <rect x="1100" y="430" width="160" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="1100" y1="465" x2="1260" y2="465" stroke="#999" stroke-width="1"/>
+                        <line x1="1100" y1="500" x2="1260" y2="500" stroke="#999" stroke-width="1"/>
+                        <text x="1180" y="455" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Bill</text>
+                        <text x="1110" y="480" font-size="11" fill="#666">- billId: String</text>
+                        <text x="1110" y="495" font-size="11" fill="#666">- totalAmount: float</text>
+                        <text x="1110" y="515" font-size="11" fill="#1a1a1a">+ calculateTotal()</text>
+                        <text x="1110" y="530" font-size="11" fill="#1a1a1a">+ processPayment()</text>
+                    </g>
+
+                    <!-- Relationships for middle tier -->
+                    <path d="M 530 320 L 680 430" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <text x="580" y="370" font-size="10" fill="#666">has</text>
+
+                    <path d="M 560 320 L 930 430" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <text x="710" y="370" font-size="10" fill="#666">prescribed</text>
+
+                    <path d="M 610 320 L 1180 430" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow)"/>
+                    <text x="880" y="370" font-size="10" fill="#666">generates</text>
+
+                    <!-- Legend -->
+                    <rect x="80" y="680" width="1280" height="180" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="1" rx="4"/>
+                    <text x="100" y="710" font-size="13" font-weight="600" fill="#1a1a1a">Legend &amp; Key Concepts</text>
+                    
+                    <g>
+                        <rect x="100" y="730" width="30" height="24" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="2"/>
+                        <text x="140" y="747" font-size="11" fill="#666">Concrete Class</text>
+                    </g>
+                    
+                    <g>
+                        <rect x="380" y="730" width="30" height="24" fill="#f0f7ff" stroke="#0066cc" stroke-width="2" stroke-dasharray="3,3" rx="2"/>
+                        <text x="420" y="747" font-size="11" fill="#666">Abstract Class</text>
+                    </g>
+
+                    <g>
+                        <line x1="100" y1="800" x2="130" y2="800" stroke="#999" stroke-width="1.5" marker-end="url(#arrow)"/>
+                        <text x="140" y="805" font-size="11" fill="#666">Association (1:N)</text>
+                    </g>
+
+                    <g>
+                        <line x1="380" y1="800" x2="410" y2="800" stroke="#999" stroke-width="1.5" marker-end="url(#composition)"/>
+                        <text x="420" y="805" font-size="11" fill="#666">Composition (strong ownership)</text>
+                    </g>
+
+                    <g>
+                        <polyline points="100,830 115,830 115,840 130,840" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#arrow-hollow)"/>
+                        <text x="140" y="845" font-size="11" fill="#666">Inheritance (extends)</text>
+                    </g>
+
+                    <text x="100" y="880" font-size="11" fill="#666">Multiplicity: * = zero or many, 1 = exactly one, 0..1 = zero or one, 1..* = one or many</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Hierarchy Tab -->
+        <div id="hierarchy" class="tab-content">
+            <div class="diagram-view">
+                <svg width="100%" viewBox="0 0 1200 700" style="min-height: 700px;">
+                    <defs>
+                        <marker id="inheritance-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                            <polygon points="2 1,8 5,2 9" fill="none" stroke="#999" stroke-width="1"/>
+                        </marker>
+                        <marker id="comp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                            <polygon points="2 2,8 5,2 8" fill="#999"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Root Person -->
+                    <g>
+                        <rect x="450" y="20" width="180" height="100" fill="#f0f7ff" stroke="#0066cc" stroke-width="2" stroke-dasharray="3,3" rx="4"/>
+                        <line x1="450" y1="55" x2="630" y2="55" stroke="#0066cc" stroke-width="1"/>
+                        <text x="540" y="42" font-size="14" font-weight="600" fill="#0066cc" text-anchor="middle" font-style="italic">Person</text>
+                        <text x="460" y="67" font-size="11" fill="#666">- personId: String</text>
+                        <text x="460" y="82" font-size="11" fill="#666">- name: String</text>
+                        <text x="460" y="97" font-size="11" fill="#666">- email: String</text>
+                    </g>
+
+                    <!-- Children of Person -->
+                    <g>
+                        <rect x="80" y="200" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="80" y1="235" x2="260" y2="235" stroke="#999" stroke-width="1"/>
+                        <text x="170" y="225" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Doctor</text>
+                        <text x="90" y="250" font-size="11" fill="#666">+ specialization</text>
+                        <text x="90" y="265" font-size="11" fill="#1a1a1a">+ consultPatient()</text>
+                        <text x="90" y="280" font-size="11" fill="#1a1a1a">+ prescribe()</text>
+                        <text x="90" y="295" font-size="11" fill="#1a1a1a">+ viewSchedule()</text>
+                    </g>
+
+                    <g>
+                        <rect x="330" y="200" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="330" y1="235" x2="510" y2="235" stroke="#999" stroke-width="1"/>
+                        <text x="420" y="225" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Patient</text>
+                        <text x="340" y="250" font-size="11" fill="#666">+ medicalHistory</text>
+                        <text x="340" y="265" font-size="11" fill="#1a1a1a">+ bookAppointment()</text>
+                        <text x="340" y="280" font-size="11" fill="#1a1a1a">+ viewRecords()</text>
+                        <text x="340" y="295" font-size="11" fill="#1a1a1a">+ payBill()</text>
+                    </g>
+
+                    <g>
+                        <rect x="580" y="200" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="580" y1="235" x2="760" y2="235" stroke="#999" stroke-width="1"/>
+                        <text x="670" y="225" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Staff</text>
+                        <text x="590" y="250" font-size="11" fill="#666">+ employeeId</text>
+                        <text x="590" y="265" font-size="11" fill="#1a1a1a">+ updateRecord()</text>
+                        <text x="590" y="280" font-size="11" fill="#1a1a1a">+ getSchedule()</text>
+                        <text x="590" y="295" font-size="11" fill="#1a1a1a">+ processInventory()</text>
+                    </g>
+
+                    <g>
+                        <rect x="830" y="200" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="830" y1="235" x2="1010" y2="235" stroke="#999" stroke-width="1"/>
+                        <text x="920" y="225" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Specialist</text>
+                        <text x="840" y="250" font-size="11" fill="#666">+ certification</text>
+                        <text x="840" y="265" font-size="11" fill="#1a1a1a">+ performSurgery()</text>
+                        <text x="840" y="280" font-size="11" fill="#1a1a1a">+ diagnose()</text>
+                        <text x="840" y="295" font-size="11" fill="#1a1a1a">+ prescribeTreatment()</text>
+                    </g>
+
+                    <!-- Inheritance lines -->
+                    <polyline points="260,250 300,250 300,140 450,140" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+                    <polyline points="420,250 420,140" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+                    <polyline points="670,250 670,140" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+                    <polyline points="920,250 900,250 900,140 630,140" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+
+                    <!-- Supporting Classes -->
+                    <g>
+                        <rect x="100" y="420" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="100" y1="455" x2="280" y2="455" stroke="#999" stroke-width="1"/>
+                        <line x1="100" y1="490" x2="280" y2="490" stroke="#999" stroke-width="1"/>
+                        <text x="190" y="445" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Appointment</text>
+                        <text x="110" y="470" font-size="11" fill="#666">- appointmentId</text>
+                        <text x="110" y="485" font-size="11" fill="#666">- dateTime</text>
+                        <text x="110" y="505" font-size="11" fill="#1a1a1a">+ reschedule()</text>
+                        <text x="110" y="520" font-size="11" fill="#1a1a1a">+ cancel()</text>
+                    </g>
+
+                    <g>
+                        <rect x="360" y="420" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="360" y1="455" x2="540" y2="455" stroke="#999" stroke-width="1"/>
+                        <line x1="360" y1="490" x2="540" y2="490" stroke="#999" stroke-width="1"/>
+                        <text x="450" y="445" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">MedicalRecord</text>
+                        <text x="370" y="470" font-size="11" fill="#666">- recordId</text>
+                        <text x="370" y="485" font-size="11" fill="#666">- diagnosis</text>
+                        <text x="370" y="505" font-size="11" fill="#1a1a1a">+ update()</text>
+                        <text x="370" y="520" font-size="11" fill="#1a1a1a">+ addTestResult()</text>
+                    </g>
+
+                    <g>
+                        <rect x="620" y="420" width="180" height="120" fill="#ffffff" stroke="#999" stroke-width="1.5" rx="4"/>
+                        <line x1="620" y1="455" x2="800" y2="455" stroke="#999" stroke-width="1"/>
+                        <line x1="620" y1="490" x2="800" y2="490" stroke="#999" stroke-width="1"/>
+                        <text x="710" y="445" font-size="13" font-weight="600" fill="#1a1a1a" text-anchor="middle">Prescription</text>
+                        <text x="630" y="470" font-size="11" fill="#666">- prescriptionId</text>
+                        <text x="630" y="485" font-size="11" fill="#666">- medications</text>
+                        <text x="630" y="505" font-size="11" fill="#1a1a1a">+ refill()</text>
+                        <text x="630" y="520" font-size="11" fill="#1a1a1a">+ updateDosage()</text>
+                    </g>
+
+                    <!-- Associations -->
+                    <path d="M 170 320 L 170 420" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+                    <text x="175" y="370" font-size="10" fill="#666">schedules</text>
+
+                    <path d="M 420 320 L 450 420" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+                    <text x="410" y="370" font-size="10" fill="#666">has records</text>
+
+                    <path d="M 670 320 L 710 420" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#inheritance-arrow)"/>
+                    <text x="670" y="370" font-size="10" fill="#666">prescribed</text>
+
+                    <!-- Infrastructure Classes -->
+                    <g>
+                        <rect x="50" y="620" width="1100" height="60" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="1" rx="4"/>
+                        <text x="70" y="645" font-size="13" font-weight="600" fill="#1a1a1a">Hospital Infrastructure</text>
+                        
+                        <g>
+                            <rect x="70" y="650" width="140" height="20" fill="#ffffff" stroke="#999" stroke-width="1" rx="2"/>
+                            <text x="140" y="663" font-size="11" fill="#666" text-anchor="middle">Hospital</text>
+                        </g>
+
+                        <g>
+                            <rect x="230" y="650" width="140" height="20" fill="#ffffff" stroke="#999" stroke-width="1" rx="2"/>
+                            <text x="300" y="663" font-size="11" fill="#666" text-anchor="middle">Ward</text>
+                        </g>
+
+                        <g>
+                            <rect x="390" y="650" width="140" height="20" fill="#ffffff" stroke="#999" stroke-width="1" rx="2"/>
+                            <text x="460" y="663" font-size="11" fill="#666" text-anchor="middle">Room</text>
+                        </g>
+
+                        <g>
+                            <rect x="550" y="650" width="140" height="20" fill="#ffffff" stroke="#999" stroke-width="1" rx="2"/>
+                            <text x="620" y="663" font-size="11" fill="#666" text-anchor="middle">Equipment</text>
+                        </g>
+
+                        <g>
+                            <rect x="710" y="650" width="140" height="20" fill="#ffffff" stroke="#999" stroke-width="1" rx="2"/>
+                            <text x="780" y="663" font-size="11" fill="#666" text-anchor="middle">Bill</text>
+                        </g>
+
+                        <g>
+                            <rect x="870" y="650" width="140" height="20" fill="#ffffff" stroke="#999" stroke-width="1" rx="2"/>
+                            <text x="940" y="663" font-size="11" fill="#666" text-anchor="middle">Inventory</text>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Detailed Design Tab -->
+        <div id="detailed" class="tab-content">
+            <div class="info-card">
+                <h4>Core Entity: Person (Abstract Base Class)</h4>
+                <p><strong>Purpose:</strong> Foundation class for all individuals in the hospital system. Provides common attributes and interface for all person types.</p>
+                <p><strong>Key Principle:</strong> Cannot be instantiated directly. Enforces consistent structure across all user types.</p>
+                <div class="code-snippet">abstract class Person {
+  - personId: String (unique, primary key)
+  - name: String (full name)
+  - email: String (contact email)
+  - phone: String (contact number)
+  - dateOfBirth: Date (for age calculation)
+  - address: String (residential address)
+  
+  + abstract void viewProfile()
+  + abstract void updateProfile(details)
+  + abstract List getSchedule()
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Patient Class</h4>
+                <p><strong>Extends:</strong> Person</p>
+                <p><strong>Responsibility:</strong> Manages patient information, medical history, appointments, and billing. Central entity for patient-centric operations.</p>
+                <div class="code-snippet">class Patient extends Person {
+  - patientId: String (unique identifier)
+  - medicalHistory: List&lt;String&gt; (past conditions, treatments)
+  - allergies: String (documented allergies)
+  - emergencyContact: String (contact for emergencies)
+  - insuranceInfo: InsuranceDetails (insurance provider, policy)
+  - currentMedications: List&lt;Prescription&gt; (active prescriptions)
+  - appointments: List&lt;Appointment&gt; (scheduled appointments)
+  
+  + bookAppointment(doctor, date): Appointment
+  + viewMedicalRecords(): List&lt;MedicalRecord&gt;
+  + viewAppointments(): List&lt;Appointment&gt;
+  + payBill(billId, amount): boolean
+  + updateProfile(details): void
+  + cancellAppointment(appointmentId): boolean
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Doctor Class</h4>
+                <p><strong>Extends:</strong> Person</p>
+                <p><strong>Responsibility:</strong> Represents healthcare providers with consultation, diagnosis, and treatment capabilities.</p>
+                <div class="code-snippet">class Doctor extends Person {
+  - doctorId: String (unique identifier)
+  - licenseNumber: String (medical license)
+  - specialization: String (e.g., Cardiology, Neurology)
+  - qualifications: List&lt;String&gt; (degrees, certifications)
+  - schedule: Schedule (availability for consultations)
+  - patients: List&lt;Patient&gt; (current patients under care)
+  - consultationFee: float (fee per consultation)
+  
+  + consultPatient(patientId): Consultation
+  + prescribeMedication(patientId, medicine, dosage): Prescription
+  + diagnosisPatient(patientId, symptoms): String
+  + viewPatientRecords(patientId): MedicalRecord
+  + updateSchedule(newSchedule): void
+  + requestTests(patientId, testType): TestRequest
+  + viewAppointments(): List&lt;Appointment&gt;
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Staff Class</h4>
+                <p><strong>Extends:</strong> Person</p>
+                <p><strong>Responsibility:</strong> Covers nurses, technicians, administrative staff, and support personnel.</p>
+                <div class="code-snippet">class Staff extends Person {
+  - employeeId: String (unique identifier)
+  - department: String (e.g., Nursing, Lab, Administration)
+  - designation: String (e.g., Nurse, Technician, Receptionist)
+  - shiftSchedule: Schedule (work shifts)
+  - salary: float (compensation)
+  
+  + updatePatientRecord(patientId, data): void
+  + getShiftSchedule(): Schedule
+  + processInventory(itemId, quantity): void
+  + assignToWard(wardId): void
+  + markAttendance(date, status): void
+  + viewWorkSchedule(): Schedule
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Specialist Class</h4>
+                <p><strong>Extends:</strong> Doctor</p>
+                <p><strong>Responsibility:</strong> Advanced doctor type with specialized surgical and diagnostic capabilities.</p>
+                <div class="code-snippet">class Specialist extends Doctor {
+  - certification: String (specialty certification)
+  - yearsExperience: int (years in specialty)
+  - surgicalCapability: boolean (can perform surgeries)
+  - specializedEquipment: List&lt;String&gt; (equipment certified to use)
+  
+  + performSurgery(patientId, surgeryType): SurgeryRecord
+  + diagnoseComplex(symptoms): Diagnosis
+  + prescribeTreatment(patientId, treatmentPlan): void
+  + consultAsSecondOpinion(patientId): ConsultationRecord
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Appointment Class</h4>
+                <p><strong>Responsibility:</strong> Manages scheduled consultations between doctors and patients.</p>
+                <div class="code-snippet">class Appointment {
+  - appointmentId: String (unique identifier)
+  - doctor: Doctor (assigned doctor)
+  - patient: Patient (patient reference)
+  - dateTime: DateTime (scheduled date and time)
+  - status: AppointmentStatus (SCHEDULED, COMPLETED, CANCELLED, RESCHEDULED)
+  - notes: String (consultation notes)
+  - consultationFee: float (fee for this appointment)
+  
+  + reschedule(newDateTime): boolean
+  + cancel(reason): void
+  + confirm(): void
+  + setReminder(minutesBefore): void
+  + completeAppointment(notes): void
+  + generateReceipt(): Receipt
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>MedicalRecord Class</h4>
+                <p><strong>Responsibility:</strong> Comprehensive tracking of patient diagnoses, treatments, test results, and medical history.</p>
+                <div class="code-snippet">class MedicalRecord {
+  - recordId: String (unique identifier)
+  - patient: Patient (patient reference)
+  - doctor: Doctor (attending doctor)
+  - diagnosis: String (diagnosed condition)
+  - treatment: String (treatment plan)
+  - testResults: Map&lt;String, TestResult&gt; (lab results, imaging, etc.)
+  - dateCreated: Date (record creation date)
+  - dateModified: Date (last modification date)
+  - medications: List&lt;Prescription&gt; (prescribed medications)
+  
+  + update(diagnosis, treatment): void
+  + addTestResult(testName, result): void
+  + getHistory(): List&lt;MedicalRecord&gt;
+  + generateReport(): String
+  + addNote(note): void
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Prescription Class</h4>
+                <p><strong>Responsibility:</strong> Manages medications prescribed by doctors to patients.</p>
+                <div class="code-snippet">class Prescription {
+  - prescriptionId: String (unique identifier)
+  - patient: Patient (patient reference)
+  - doctor: Doctor (prescribing doctor)
+  - medications: List&lt;Medication&gt; (medication details)
+  - dosage: String (dosage instructions)
+  - frequency: String (e.g., twice daily, every 8 hours)
+  - startDate: Date (prescription start date)
+  - endDate: Date (prescription end date)
+  - refillsRemaining: int (number of refills available)
+  
+  + refill(): Prescription
+  + updateDosage(newDosage): void
+  + markAsCompleted(): void
+  + generateLabel(): String
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Ward &amp; Room Classes</h4>
+                <p><strong>Responsibility:</strong> Hospital infrastructure for patient accommodation and organization.</p>
+                <div class="code-snippet">class Ward {
+  - wardId: String
+  - name: String (e.g., Cardiology Ward)
+  - capacity: int (total bed capacity)
+  - availableBeds: int (currently available beds)
+  - rooms: List&lt;Room&gt; (rooms in ward)
+  
+  + getAvailableBeds(): int
+  + addRoom(room): void
+  + transferPatient(patient, room): void
+  + generateOccupancyReport(): Report
+}
+
+class Room {
+  - roomNumber: String (unique room identifier)
+  - bedCount: int (number of beds)
+  - status: RoomStatus (AVAILABLE, OCCUPIED, MAINTENANCE)
+  - equipment: List&lt;Equipment&gt; (medical equipment in room)
+  - currentPatients: List&lt;Patient&gt; (patients in room)
+  
+  + checkAvailability(): boolean
+  + assignPatient(patient): void
+  + releasePatient(patient): void
+  + markForMaintenance(): void
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Bill Class</h4>
+                <p><strong>Responsibility:</strong> Manages hospital billing, charges, and patient payments.</p>
+                <div class="code-snippet">class Bill {
+  - billId: String (unique identifier)
+  - patient: Patient (patient reference)
+  - services: List&lt;Service&gt; (services provided)
+  - totalAmount: float (total bill amount)
+  - paidAmount: float (amount already paid)
+  - status: BillStatus (PENDING, PARTIALLY_PAID, PAID, OVERDUE)
+  - dueDate: Date (payment due date)
+  - createdDate: Date (bill creation date)
+  - paymentHistory: List&lt;Payment&gt; (payment transactions)
+  
+  + calculateTotal(): float
+  + processPayment(amount): boolean
+  + generateInvoice(): Invoice
+  + sendReminder(): void
+  + addService(service, cost): void
+}</div>
+            </div>
+        </div>
+
+        <!-- Implementation Code Tab -->
+        <div id="implementation" class="tab-content">
+            <div class="info-card">
+                <h4>Java Implementation - Abstract Base Class</h4>
+                <div class="code-snippet">// Abstract base class for all persons in hospital system
+public abstract class Person {
+    private String personId;
+    private String name;
+    private String email;
+    private String phone;
+    private Date dateOfBirth;
+    private String address;
+    
+    // Constructor
+    public Person(String personId, String name, String email) {
+        this.personId = personId;
+        this.name = name;
+        this.email = email;
+    }
+    
+    // Getters
+    public String getPersonId() { return personId; }
+    public String getName() { return name; }
+    public String getEmail() { return email; }
+    public String getPhone() { return phone; }
+    
+    // Setters
+    public void setPhone(String phone) { this.phone = phone; }
+    public void setAddress(String address) { this.address = address; }
+    
+    // Abstract methods - must be implemented by subclasses
+    public abstract void viewProfile();
+    public abstract void updateProfile(Map&lt;String, String&gt; details);
+    public abstract List&lt;String&gt; getSchedule();
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Patient Implementation</h4>
+                <div class="code-snippet">public class Patient extends Person {
+    private List&lt;String&gt; medicalHistory;
+    private String allergies;
+    private String emergencyContact;
+    private InsuranceDetails insuranceInfo;
+    private List&lt;Appointment&gt; appointments;
+    
+    // Constructor
+    public Patient(String id, String name, String email) {
+        super(id, name, email);
+        this.medicalHistory = new ArrayList&lt;&gt;();
+        this.appointments = new ArrayList&lt;&gt;();
+    }
+    
+    // Book an appointment with a doctor
+    public Appointment bookAppointment(Doctor doctor, LocalDateTime dateTime) {
+        Appointment apt = new Appointment(doctor, this, dateTime);
+        appointments.add(apt);
+        return apt;
+    }
+    
+    // View medical records
+    public List&lt;MedicalRecord&gt; viewMedicalRecords() {
+        return medicalHistory.stream()
+            .map(record -&gt; parseMedicalRecord(record))
+            .collect(Collectors.toList());
+    }
+    
+    // Pay a bill
+    public boolean payBill(String billId, float amount) {
+        // Payment processing logic
+        return true;
+    }
+    
+    @Override
+    public void viewProfile() {
+        System.out.println("Patient: " + getName());
+        System.out.println("Medical History: " + medicalHistory.size() + " entries");
+        System.out.println("Upcoming Appointments: " + appointments.size());
+    }
+    
+    @Override
+    public void updateProfile(Map&lt;String, String&gt; details) {
+        details.forEach((key, value) -&gt; {
+            if ("phone".equals(key)) setPhone(value);
+            if ("address".equals(key)) setAddress(value);
+        });
+    }
+    
+    @Override
+    public List&lt;String&gt; getSchedule() {
+        return appointments.stream()
+            .map(apt -&gt; apt.getDateTime().toString())
+            .collect(Collectors.toList());
+    }
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Doctor Implementation</h4>
+                <div class="code-snippet">public class Doctor extends Person {
+    private String licenseNumber;
+    private String specialization;
+    private List&lt;String&gt; qualifications;
+    private Schedule schedule;
+    private List&lt;Patient&gt; patients;
+    private float consultationFee;
+    
+    // Constructor
+    public Doctor(String id, String name, String email, String spec, String license) {
+        super(id, name, email);
+        this.specialization = spec;
+        this.licenseNumber = license;
+        this.patients = new ArrayList&lt;&gt;();
+        this.qualifications = new ArrayList&lt;&gt;();
+    }
+    
+    // Consult a patient
+    public Consultation consultPatient(Patient patient) {
+        Consultation consultation = new Consultation(this, patient, LocalDateTime.now());
+        return consultation;
+    }
+    
+    // Prescribe medication
+    public Prescription prescribeMedication(Patient patient, String medicine, String dosage) {
+        Prescription prescription = new Prescription(patient, this, medicine, dosage);
+        return prescription;
+    }
+    
+    // Diagnose patient
+    public String diagnosePatient(Patient patient, List&lt;String&gt; symptoms) {
+        // Diagnosis logic based on symptoms
+        return "Tentative Diagnosis";
+    }
+    
+    // View patient records
+    public MedicalRecord viewPatientRecords(String patientId) {
+        // Retrieve medical records from database
+        return new MedicalRecord();
+    }
+    
+    @Override
+    public void viewProfile() {
+        System.out.println("Doctor: " + getName());
+        System.out.println("Specialization: " + specialization);
+        System.out.println("License: " + licenseNumber);
+        System.out.println("Current Patients: " + patients.size());
+    }
+    
+    @Override
+    public void updateProfile(Map&lt;String, String&gt; details) {
+        details.forEach((key, value) -&gt; {
+            if ("specialization".equals(key)) this.specialization = value;
+            if ("phone".equals(key)) this.setPhone(value);
+        });
+    }
+    
+    @Override
+    public List&lt;String&gt; getSchedule() {
+        return schedule.getAvailableSlots();
+    }
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Appointment Management</h4>
+                <div class="code-snippet">public class Appointment {
+    private String appointmentId;
+    private Doctor doctor;
+    private Patient patient;
+    private LocalDateTime dateTime;
+    private AppointmentStatus status;
+    private String notes;
+    private float consultationFee;
+    
+    public Appointment(Doctor doctor, Patient patient, LocalDateTime dateTime) {
+        this.appointmentId = UUID.randomUUID().toString();
+        this.doctor = doctor;
+        this.patient = patient;
+        this.dateTime = dateTime;
+        this.status = AppointmentStatus.SCHEDULED;
+    }
+    
+    // Reschedule to a new date
+    public boolean reschedule(LocalDateTime newDateTime) {
+        if (newDateTime.isAfter(LocalDateTime.now())) {
+            this.dateTime = newDateTime;
+            this.status = AppointmentStatus.RESCHEDULED;
+            return true;
+        }
+        return false;
+    }
+    
+    // Cancel appointment
+    public void cancel(String reason) {
+        this.status = AppointmentStatus.CANCELLED;
+        // Notify patient and doctor
+    }
+    
+    // Confirm appointment
+    public void confirm() {
+        this.status = AppointmentStatus.CONFIRMED;
+        // Send confirmation to patient and doctor
+    }
+    
+    // Set reminder notification
+    public void setReminder(int minutesBefore) {
+        LocalDateTime reminderTime = dateTime.minusMinutes(minutesBefore);
+        // Schedule notification for reminderTime
+    }
+    
+    // Mark as completed after consultation
+    public void completeAppointment(String consultationNotes) {
+        this.status = AppointmentStatus.COMPLETED;
+        this.notes = consultationNotes;
+    }
+    
+    // Getters
+    public String getAppointmentId() { return appointmentId; }
+    public Doctor getDoctor() { return doctor; }
+    public Patient getPatient() { return patient; }
+    public LocalDateTime getDateTime() { return dateTime; }
+    public AppointmentStatus getStatus() { return status; }
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Medical Record Management</h4>
+                <div class="code-snippet">public class MedicalRecord {
+    private String recordId;
+    private Patient patient;
+    private Doctor doctor;
+    private String diagnosis;
+    private String treatment;
+    private LocalDate dateCreated;
+    private LocalDate dateModified;
+    private Map&lt;String, TestResult&gt; testResults;
+    private List&lt;Prescription&gt; medications;
+    private List&lt;String&gt; notes;
+    
+    // Constructor
+    public MedicalRecord(Patient patient, Doctor doctor) {
+        this.recordId = UUID.randomUUID().toString();
+        this.patient = patient;
+        this.doctor = doctor;
+        this.dateCreated = LocalDate.now();
+        this.testResults = new HashMap&lt;&gt;();
+        this.medications = new ArrayList&lt;&gt;();
+        this.notes = new ArrayList&lt;&gt;();
+    }
+    
+    // Update diagnosis and treatment
+    public void update(String diagnosis, String treatment) {
+        this.diagnosis = diagnosis;
+        this.treatment = treatment;
+        this.dateModified = LocalDate.now();
+    }
+    
+    // Add test result
+    public void addTestResult(String testName, TestResult result) {
+        testResults.put(testName, result);
+        dateModified = LocalDate.now();
+    }
+    
+    // Get medical history
+    public List&lt;MedicalRecord&gt; getHistory() {
+        // Retrieve all records for this patient
+        return new ArrayList&lt;&gt;();
+    }
+    
+    // Generate medical report
+    public String generateReport() {
+        StringBuilder report = new StringBuilder();
+        report.append("=== MEDICAL RECORD ===\n");
+        report.append("Patient: ").append(patient.getName()).append("\n");
+        report.append("Doctor: ").append(doctor.getName()).append("\n");
+        report.append("Diagnosis: ").append(diagnosis).append("\n");
+        report.append("Treatment: ").append(treatment).append("\n");
+        report.append("Date Created: ").append(dateCreated).append("\n");
+        return report.toString();
+    }
+    
+    // Add notes to record
+    public void addNote(String note) {
+        notes.add(LocalDateTime.now() + ": " + note);
+    }
+    
+    // Getters
+    public String getRecordId() { return recordId; }
+    public Patient getPatient() { return patient; }
+    public Doctor getDoctor() { return doctor; }
+    public String getDiagnosis() { return diagnosis; }
+}</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Database Schema (SQL)</h4>
+                <div class="code-snippet">-- Person table (base for all persons)
+CREATE TABLE Person (
+    personId VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    phone VARCHAR(15),
+    dateOfBirth DATE,
+    address VARCHAR(255),
+    person_type VARCHAR(20) NOT NULL,
+    createdDate TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Patient table (extends Person)
+CREATE TABLE Patient (
+    patientId VARCHAR(50) PRIMARY KEY,
+    personId VARCHAR(50) NOT NULL UNIQUE,
+    medicalHistory LONGTEXT,
+    allergies TEXT,
+    emergencyContact VARCHAR(100),
+    insuranceProvider VARCHAR(100),
+    insurancePolicyNo VARCHAR(50),
+    FOREIGN KEY (personId) REFERENCES Person(personId)
+);
+
+-- Doctor table (extends Person)
+CREATE TABLE Doctor (
+    doctorId VARCHAR(50) PRIMARY KEY,
+    personId VARCHAR(50) NOT NULL UNIQUE,
+    licenseNumber VARCHAR(50) UNIQUE NOT NULL,
+    specialization VARCHAR(100),
+    qualifications TEXT,
+    consultationFee FLOAT,
+    FOREIGN KEY (personId) REFERENCES Person(personId)
+);
+
+-- Staff table (extends Person)
+CREATE TABLE Staff (
+    staffId VARCHAR(50) PRIMARY KEY,
+    personId VARCHAR(50) NOT NULL UNIQUE,
+    employeeId VARCHAR(50) UNIQUE NOT NULL,
+    department VARCHAR(100),
+    designation VARCHAR(100),
+    salary FLOAT,
+    FOREIGN KEY (personId) REFERENCES Person(personId)
+);
+
+-- Specialist table (extends Doctor)
+CREATE TABLE Specialist (
+    specialistId VARCHAR(50) PRIMARY KEY,
+    doctorId VARCHAR(50) NOT NULL UNIQUE,
+    certification VARCHAR(100),
+    yearsExperience INT,
+    surgicalCapability BOOLEAN,
+    FOREIGN KEY (doctorId) REFERENCES Doctor(doctorId)
+);
+
+-- Appointment table
+CREATE TABLE Appointment (
+    appointmentId VARCHAR(50) PRIMARY KEY,
+    doctorId VARCHAR(50) NOT NULL,
+    patientId VARCHAR(50) NOT NULL,
+    appointmentDate DATETIME NOT NULL,
+    status VARCHAR(20) DEFAULT 'SCHEDULED',
+    notes TEXT,
+    consultationFee FLOAT,
+    createdDate TIMESTAMP,
+    FOREIGN KEY (doctorId) REFERENCES Doctor(doctorId),
+    FOREIGN KEY (patientId) REFERENCES Patient(patientId),
+    INDEX idx_patient (patientId),
+    INDEX idx_doctor (doctorId),
+    INDEX idx_date (appointmentDate)
+);
+
+-- MedicalRecord table
+CREATE TABLE MedicalRecord (
+    recordId VARCHAR(50) PRIMARY KEY,
+    patientId VARCHAR(50) NOT NULL,
+    doctorId VARCHAR(50) NOT NULL,
+    diagnosis TEXT,
+    treatment TEXT,
+    testResults JSON,
+    dateCreated DATE NOT NULL,
+    dateModified DATE,
+    FOREIGN KEY (patientId) REFERENCES Patient(patientId),
+    FOREIGN KEY (doctorId) REFERENCES Doctor(doctorId),
+    INDEX idx_patient (patientId)
+);
+
+-- Prescription table
+CREATE TABLE Prescription (
+    prescriptionId VARCHAR(50) PRIMARY KEY,
+    patientId VARCHAR(50) NOT NULL,
+    doctorId VARCHAR(50) NOT NULL,
+    medications JSON NOT NULL,
+    dosage VARCHAR(100),
+    frequency VARCHAR(100),
+    startDate DATE,
+    endDate DATE,
+    refillsRemaining INT DEFAULT 3,
+    FOREIGN KEY (patientId) REFERENCES Patient(patientId),
+    FOREIGN KEY (doctorId) REFERENCES Doctor(doctorId)
+);
+
+-- Ward table
+CREATE TABLE Ward (
+    wardId VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    capacity INT NOT NULL,
+    availableBeds INT,
+    createdDate TIMESTAMP
+);
+
+-- Room table
+CREATE TABLE Room (
+    roomNumber VARCHAR(50) PRIMARY KEY,
+    wardId VARCHAR(50) NOT NULL,
+    bedCount INT NOT NULL,
+    status VARCHAR(20) DEFAULT 'AVAILABLE',
+    equipment JSON,
+    FOREIGN KEY (wardId) REFERENCES Ward(wardId),
+    INDEX idx_ward (wardId)
+);
+
+-- Bill table
+CREATE TABLE Bill (
+    billId VARCHAR(50) PRIMARY KEY,
+    patientId VARCHAR(50) NOT NULL,
+    totalAmount FLOAT NOT NULL,
+    paidAmount FLOAT DEFAULT 0,
+    status VARCHAR(20) DEFAULT 'PENDING',
+    dueDate DATE,
+    createdDate TIMESTAMP,
+    FOREIGN KEY (patientId) REFERENCES Patient(patientId),
+    INDEX idx_patient (patientId)
+);</div>
+            </div>
+
+            <div class="info-card">
+                <h4>Usage Example - Creating and Managing Appointments</h4>
+                <div class="code-snippet">public class HospitalDemo {
+    public static void main(String[] args) {
+        // Create a patient
+        Patient patient = new Patient("P001", "John Doe", "john@email.com");
+        patient.setPhone("1234567890");
+        patient.setAddress("123 Main St");
+        
+        // Create a doctor
+        Doctor doctor = new Doctor("D001", "Dr. Smith", "smith@hospital.com", 
+                                   "Cardiology", "LIC123456");
+        
+        // Create a specialist
+        Specialist specialist = new Specialist("SP001", "Dr. Johnson", 
+                                               "johnson@hospital.com", 
+                                               "Cardiothoracic Surgery", "LIC789");
+        specialist.setCertification("American Board Certified");
+        specialist.setYearsExperience(15);
+        
+        // Book an appointment
+        LocalDateTime appointmentTime = LocalDateTime.of(2024, 6, 15, 14, 30);
+        Appointment apt = patient.bookAppointment(doctor, appointmentTime);
+        
+        System.out.println("Appointment created: " + apt.getAppointmentId());
+        System.out.println("Date: " + apt.getDateTime());
+        System.out.println("Status: " + apt.getStatus());
+        
+        // Reschedule appointment
+        LocalDateTime newTime = LocalDateTime.of(2024, 6, 20, 16, 0);
+        apt.reschedule(newTime);
+        System.out.println("Appointment rescheduled to: " + apt.getDateTime());
+        
+        // Create medical record
+        MedicalRecord record = new MedicalRecord(patient, doctor);
+        record.update("Hypertension", "Medication prescribed");
+        record.addTestResult("Blood Pressure", new TestResult("120/80", "Normal"));
+        System.out.println("\nMedical Record:");
+        System.out.println(record.generateReport());
+        
+        // Create prescription
+        Prescription prescription = doctor.prescribeMedication(patient, 
+                                                              "Lisinopril", 
+                                                              "10mg once daily");
+        System.out.println("\nPrescription: " + prescription.getPrescriptionId());
+    }
+}</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.view-tabs button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabName = button.getAttribute('data-tab');
+                
+                // Remove active class from all buttons
+                document.querySelectorAll('.view-tabs button').forEach(b => {
+                    b.classList.remove('active');
+                });
+                
+                // Remove active class from all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                // Add active class to corresponding tab
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Design — HLD Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --surface: #1e1e2e;
+  --surface2: #252535;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8e8f0;
+  --text2: #9898b0;
+  --text3: #5a5a70;
+  --accent: #6c63ff;
+  --accent2: #ff6584;
+  --teal: #00d4aa;
+  --amber: #ffb347;
+  --blue: #4fc3f7;
+  --green: #69f0ae;
+  --red: #ff5252;
+  --purple: #ce93d8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  padding: 0 0 2rem;
+}
+
+.sidebar-logo {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-logo .wordmark {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.sidebar-logo .sub {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.nav-section {
+  padding: 0.5rem 0;
+}
+.nav-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 0.5rem 1.25rem;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.45rem 1.25rem;
+  color: var(--text2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  text-decoration: none;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(108,99,255,0.06); }
+.nav-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.5; flex-shrink: 0; }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 240px;
+  min-height: 100vh;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 5rem 4rem 4rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  color: var(--text);
+  margin-bottom: 1.25rem;
+}
+.hero-title span { color: var(--accent); font-style: italic; font-family: 'Instrument Serif', serif; font-weight: 400; }
+.hero-desc {
+  max-width: 560px;
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1.5rem; }
+.tag {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+
+/* ── SECTION ── */
+.section {
+  padding: 3.5rem 4rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-id {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+}
+.section-desc {
+  color: var(--text2);
+  font-size: 13px;
+  max-width: 640px;
+  margin-bottom: 2rem;
+}
+
+/* ── CARDS ── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--border2); }
+.card-icon { font-size: 20px; margin-bottom: 0.75rem; }
+.card-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+.card-body { font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+/* ── DIAGRAM ── */
+.diagram-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+.diagram-title {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 1.5rem;
+}
+
+/* ── SVG DIAGRAM STYLES ── */
+.node rect { rx: 6; }
+.node text { font-family: 'DM Mono', monospace; }
+.arrow { marker-end: url(#arr); }
+
+/* ── FLOW DIAGRAM ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.flow-box {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  position: relative;
+}
+.flow-box.accent { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.08); }
+.flow-box.teal { border-color: var(--teal); color: var(--teal); background: rgba(0,212,170,0.06); }
+.flow-box.amber { border-color: var(--amber); color: var(--amber); background: rgba(255,179,71,0.06); }
+.flow-box.blue { border-color: var(--blue); color: var(--blue); background: rgba(79,195,247,0.06); }
+.flow-box.green { border-color: var(--green); color: var(--green); background: rgba(105,240,174,0.06); }
+.flow-arrow {
+  color: var(--text3);
+  font-size: 16px;
+  padding: 0 6px;
+  flex-shrink: 0;
+}
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text2);
+  margin: 1rem 0;
+}
+.code-block .kw { color: var(--accent); }
+.code-block .str { color: var(--teal); }
+.code-block .cm { color: var(--text3); }
+.code-block .num { color: var(--amber); }
+.code-block .fn { color: var(--blue); }
+
+/* ── PILL BADGES ── */
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-weight: 500;
+  margin: 2px;
+}
+.badge-accent { background: rgba(108,99,255,0.15); color: var(--accent); border: 1px solid rgba(108,99,255,0.3); }
+.badge-teal { background: rgba(0,212,170,0.1); color: var(--teal); border: 1px solid rgba(0,212,170,0.25); }
+.badge-amber { background: rgba(255,179,71,0.1); color: var(--amber); border: 1px solid rgba(255,179,71,0.25); }
+.badge-red { background: rgba(255,82,82,0.1); color: var(--red); border: 1px solid rgba(255,82,82,0.25); }
+.badge-blue { background: rgba(79,195,247,0.1); color: var(--blue); border: 1px solid rgba(79,195,247,0.25); }
+.badge-green { background: rgba(105,240,174,0.1); color: var(--green); border: 1px solid rgba(105,240,174,0.25); }
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+/* ── COMPARISON TABLE ── */
+.comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.comp-table th {
+  text-align: left;
+  padding: 0.6rem 1rem;
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.comp-table td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── CALLOUT ── */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: rgba(108,99,255,0.06);
+  border-radius: 0 8px 8px 0;
+  padding: 0.9rem 1.25rem;
+  margin: 1rem 0;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.callout.teal { border-color: var(--teal); background: rgba(0,212,170,0.05); }
+.callout.amber { border-color: var(--amber); background: rgba(255,179,71,0.05); }
+.callout.red { border-color: var(--red); background: rgba(255,82,82,0.05); }
+.callout strong { color: var(--text); font-weight: 500; }
+
+/* ── METRIC STRIP ── */
+.metric-strip { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0; }
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  flex: 1; min-width: 120px;
+}
+.metric-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.metric-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); margin-top: 2px; }
+
+/* ── EXAMPLE SYSTEM ── */
+.example-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.example-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.example-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* ── LAYERS VISUAL ── */
+.layer-stack { display: flex; flex-direction: column; gap: 6px; margin: 1rem 0; }
+.layer {
+  padding: 0.7rem 1.25rem;
+  border-radius: 6px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.layer-name { font-weight: 500; }
+.layer-detail { font-size: 11px; opacity: 0.75; }
+
+/* ── TIMELINE ── */
+.timeline { position: relative; padding-left: 1.5rem; }
+.timeline::before { content: ''; position: absolute; left: 4px; top: 4px; bottom: 4px; width: 1px; background: var(--border2); }
+.tl-item { position: relative; padding-bottom: 1.5rem; }
+.tl-item::before { content: ''; position: absolute; left: -1.5rem; top: 5px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--accent); background: var(--bg); }
+.tl-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; font-family: 'Syne', sans-serif; }
+.tl-body { font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+/* ── INTERACTIVE TABS ── */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.tab-btn {
+  padding: 0.6rem 1.25rem;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: 'DM Mono', monospace;
+}
+.tab-btn:hover { color: var(--text2); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── INTERVIEW CALLOUT ── */
+.interview-q {
+  background: var(--surface);
+  border: 1px solid rgba(108,99,255,0.25);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.iq-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.iq-q { font-size: 13px; color: var(--text); font-family: 'Syne', sans-serif; font-weight: 600; margin-bottom: 8px; }
+.iq-a { font-size: 12px; color: var(--text2); line-height: 1.75; }
+
+/* ── BACK TO TOP ── */
+.back-top {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  background: var(--accent);
+  color: white;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  border: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 200;
+}
+.back-top.show { opacity: 1; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .hero, .section { padding: 2.5rem 1.5rem; }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="wordmark">SYSDESIGN</div>
+    <div class="sub">HLD Mastery Guide</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Foundations</div>
+    <a class="nav-item active" href="#intro"><span class="nav-dot"></span>Introduction</a>
+    <a class="nav-item" href="#pillars"><span class="nav-dot"></span>Core Pillars</a>
+    <a class="nav-item" href="#requirements"><span class="nav-dot"></span>Requirements</a>
+    <a class="nav-item" href="#estimation"><span class="nav-dot"></span>Estimation</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Core Concepts</div>
+    <a class="nav-item" href="#scalability"><span class="nav-dot"></span>Scalability</a>
+    <a class="nav-item" href="#loadbalancing"><span class="nav-dot"></span>Load Balancing</a>
+    <a class="nav-item" href="#caching"><span class="nav-dot"></span>Caching</a>
+    <a class="nav-item" href="#databases"><span class="nav-dot"></span>Databases</a>
+    <a class="nav-item" href="#messaging"><span class="nav-dot"></span>Messaging Queues</a>
+    <a class="nav-item" href="#cdn"><span class="nav-dot"></span>CDN</a>
+    <a class="nav-item" href="#cap"><span class="nav-dot"></span>CAP Theorem</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">System Examples</div>
+    <a class="nav-item" href="#url-shortener"><span class="nav-dot"></span>URL Shortener</a>
+    <a class="nav-item" href="#twitter"><span class="nav-dot"></span>Twitter / Feed</a>
+    <a class="nav-item" href="#youtube"><span class="nav-dot"></span>YouTube</a>
+    <a class="nav-item" href="#uber"><span class="nav-dot"></span>Uber</a>
+    <a class="nav-item" href="#whatsapp"><span class="nav-dot"></span>WhatsApp</a>
+    <a class="nav-item" href="#netflix"><span class="nav-dot"></span>Netflix</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Patterns</div>
+    <a class="nav-item" href="#patterns"><span class="nav-dot"></span>Design Patterns</a>
+    <a class="nav-item" href="#interview"><span class="nav-dot"></span>Interview Framework</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ── HERO ── -->
+<section class="hero" id="intro">
+  <div class="hero-eyebrow">// System Design · HLD Complete Guide</div>
+  <h1 class="hero-title">Design systems<br>at <span>scale</span></h1>
+  <p class="hero-desc">A complete reference for High-Level Design — from first principles to full system walkthroughs. Built for engineers preparing for FAANG and product company interviews.</p>
+  <div class="hero-tags">
+    <span class="tag">Scalability</span>
+    <span class="tag">Distributed Systems</span>
+    <span class="tag">CAP Theorem</span>
+    <span class="tag">Database Design</span>
+    <span class="tag">Caching</span>
+    <span class="tag">Load Balancing</span>
+    <span class="tag">Message Queues</span>
+    <span class="tag">Real Systems</span>
+  </div>
+</section>
+
+<!-- ── PILLARS ── -->
+<section class="section" id="pillars">
+  <div class="section-id">// 01 — foundations</div>
+  <h2 class="section-title">Core Pillars of HLD</h2>
+  <p class="section-desc">Every well-designed system balances these properties. Trade-offs between them define architecture decisions.</p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Scalability</div>
+      <div class="card-body">Ability to handle growing load — horizontally (more nodes) or vertically (bigger nodes). Good systems scale without redesign.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡</div>
+      <div class="card-title">Reliability</div>
+      <div class="card-body">System works correctly over time even under faults. Achieved via replication, redundancy, graceful degradation.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📡</div>
+      <div class="card-title">Availability</div>
+      <div class="card-body">Percentage of time the system is operational. 99.99% = "four nines" = ~52 min downtime/year. High availability requires failover mechanisms.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <div class="card-title">Maintainability</div>
+      <div class="card-body">Ease of operating, evolving, and debugging. Decoupled services, good observability, and clear APIs matter here.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <div class="card-title">Consistency</div>
+      <div class="card-body">All nodes see the same data at the same time. Strong consistency vs eventual consistency is a core trade-off in distributed systems.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <div class="card-title">Performance</div>
+      <div class="card-body">Latency (time for one request) and throughput (requests per second). Both must be optimized for user experience.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── REQUIREMENTS ── -->
+<section class="section" id="requirements">
+  <div class="section-id">// 02 — requirements</div>
+  <h2 class="section-title">Gathering Requirements</h2>
+  <p class="section-desc">Always clarify requirements before designing. This shows engineering maturity and prevents wasted effort.</p>
+  <div class="two-col">
+    <div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color: var(--teal);">Functional Requirements</div>
+        <div class="card-body" style="margin-top:0.5rem;">
+          What the system <em>does</em>. Core features and behaviors users care about.<br><br>
+          <span class="badge badge-teal">CRUD operations</span>
+          <span class="badge badge-teal">User flows</span>
+          <span class="badge badge-teal">Business logic</span>
+          <span class="badge badge-teal">APIs</span>
+          <span class="badge badge-teal">Data model</span>
+        </div>
+      </div>
+      <div class="callout teal"><strong>Example:</strong> For Twitter — users can post tweets, follow others, see a feed, like/retweet posts.</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color: var(--amber);">Non-Functional Requirements</div>
+        <div class="card-body" style="margin-top:0.5rem;">
+          How the system <em>performs</em>. Quality attributes that define the experience.<br><br>
+          <span class="badge badge-amber">Latency &lt; 200ms</span>
+          <span class="badge badge-amber">99.99% uptime</span>
+          <span class="badge badge-amber">10M DAU</span>
+          <span class="badge badge-amber">Durability</span>
+          <span class="badge badge-amber">Security</span>
+        </div>
+      </div>
+      <div class="callout amber"><strong>Example:</strong> For Twitter — feed loads in &lt;200ms, 150M DAU, tweets durable even if datacenter fails.</div>
+    </div>
+  </div>
+  <div class="interview-q">
+    <div class="iq-label">Interview Tip</div>
+    <div class="iq-q">Always ask these 5 questions upfront</div>
+    <div class="iq-a">1. Who are the users and how many? &nbsp; 2. What are the core features (MVP)? &nbsp; 3. What's the read/write ratio? &nbsp; 4. What's the latency requirement? &nbsp; 5. What scale are we designing for (today vs 5 years)?</div>
+  </div>
+</section>
+
+<!-- ── ESTIMATION ── -->
+<section class="section" id="estimation">
+  <div class="section-id">// 03 — back of envelope</div>
+  <h2 class="section-title">Capacity Estimation</h2>
+  <p class="section-desc">Rough estimates help choose the right architecture. Know these numbers by heart.</p>
+  <div class="two-col">
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:0.75rem;">Latency Numbers (approx.)</div>
+      <table class="comp-table">
+        <tr><th>Operation</th><th>Time</th></tr>
+        <tr><td>L1 cache read</td><td style="color:var(--green);">~0.5 ns</td></tr>
+        <tr><td>L2 cache read</td><td style="color:var(--green);">~7 ns</td></tr>
+        <tr><td>RAM read</td><td style="color:var(--teal);">~100 ns</td></tr>
+        <tr><td>SSD read</td><td style="color:var(--amber);">~150 µs</td></tr>
+        <tr><td>HDD seek</td><td style="color:var(--amber);">~10 ms</td></tr>
+        <tr><td>Network (same DC)</td><td style="color:var(--amber);">~500 µs</td></tr>
+        <tr><td>Network (cross region)</td><td style="color:var(--red);">~150 ms</td></tr>
+      </table>
+    </div>
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:0.75rem;">Useful Conversions</div>
+      <div class="code-block">
+<span class="cm">// Time</span>
+<span class="kw">1 day</span>    = <span class="num">86,400</span> seconds
+<span class="kw">1 month</span>  = <span class="num">2.5M</span> seconds
+
+<span class="cm">// Storage</span>
+<span class="kw">1 char</span>   = <span class="num">1</span> byte
+<span class="kw">1 tweet</span>  = <span class="num">280</span> bytes
+<span class="kw">1 photo</span>  = <span class="num">~300</span> KB
+<span class="kw">1 video</span>  = <span class="num">~50</span> MB/min
+
+<span class="cm">// Throughput</span>
+<span class="kw">MySQL</span>    = ~<span class="num">1,000</span> QPS
+<span class="kw">Redis</span>    = ~<span class="num">100,000</span> QPS
+<span class="kw">Kafka</span>    = ~<span class="num">1M</span> msg/sec
+      </div>
+    </div>
+  </div>
+  <div class="callout"><strong>Example estimation — Twitter:</strong> 150M DAU × 20 tweets read/day = 3B reads/day = ~35,000 RPS peak. 150M DAU × 1 tweet written every 5 days = 30M writes/day = ~350 WPS. Read-heavy system → cache reads aggressively.</div>
+</section>
+
+<!-- ── SCALABILITY ── -->
+<section class="section" id="scalability">
+  <div class="section-id">// 04 — scaling</div>
+  <h2 class="section-title">Scalability</h2>
+  <p class="section-desc">How do we handle 10x, 100x, 1000x more users without rewriting everything?</p>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('scale-horiz','scale-tabs')">Horizontal</button>
+    <button class="tab-btn" onclick="showTab('scale-vert','scale-tabs')">Vertical</button>
+    <button class="tab-btn" onclick="showTab('scale-db','scale-tabs')">DB Scaling</button>
+  </div>
+  <div id="scale-tabs">
+    <div id="scale-horiz" class="tab-content active">
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <div class="card-title" style="color:var(--teal);">Horizontal Scaling (Scale Out)</div>
+            <div class="card-body" style="margin-top:0.5rem;">Add more machines. Stateless services scale easily. Requires load balancer in front.<br><br>
+              <span class="badge badge-green">Preferred for web/app tier</span>
+              <span class="badge badge-teal">Commodity hardware</span>
+              <span class="badge badge-teal">No single point of failure</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="color:var(--accent);">Vertical Scaling (Scale Up)</div>
+            <div class="card-body" style="margin-top:0.5rem;">Upgrade the machine — more CPU, RAM, faster storage. Simple but has hard limits and creates SPOF.<br><br>
+              <span class="badge badge-accent">Databases (initially)</span>
+              <span class="badge badge-amber">Has hardware limits</span>
+              <span class="badge badge-red">Single point of failure</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="diagram-wrap" style="margin-top:1rem;">
+        <div class="diagram-title">// horizontal scaling architecture</div>
+        <svg width="100%" viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/>
+            </marker>
+          </defs>
+          <!-- Client -->
+          <rect x="10" y="65" width="90" height="50" rx="6" fill="#1e1e2e" stroke="#3a3a5a" stroke-width="1"/>
+          <text x="55" y="86" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#9898b0">Clients</text>
+          <text x="55" y="102" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">browser / app</text>
+          <!-- Arrow -->
+          <line x1="100" y1="90" x2="145" y2="90" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <!-- LB -->
+          <rect x="145" y="55" width="100" height="70" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+          <text x="195" y="80" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Load</text>
+          <text x="195" y="95" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Balancer</text>
+          <text x="195" y="112" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">round-robin</text>
+          <!-- Arrows to servers -->
+          <line x1="245" y1="75" x2="290" y2="45" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="245" y1="90" x2="290" y2="90" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="245" y1="105" x2="290" y2="135" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <!-- Servers -->
+          <rect x="290" y="20" width="90" height="50" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+          <text x="335" y="42" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">Server 1</text>
+          <text x="335" y="57" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">stateless</text>
+          <rect x="290" y="65" width="90" height="50" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+          <text x="335" y="87" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">Server 2</text>
+          <text x="335" y="102" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">stateless</text>
+          <rect x="290" y="110" width="90" height="50" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+          <text x="335" y="132" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">Server 3</text>
+          <text x="335" y="147" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">stateless</text>
+          <!-- Arrows to DB -->
+          <line x1="380" y1="45" x2="430" y2="75" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="380" y1="90" x2="430" y2="90" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="380" y1="135" x2="430" y2="105" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr)"/>
+          <!-- DB -->
+          <rect x="430" y="55" width="100" height="70" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+          <text x="480" y="80" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Database</text>
+          <text x="480" y="95" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Cluster</text>
+          <text x="480" y="112" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">primary + replicas</text>
+          <!-- Session Store -->
+          <rect x="560" y="30" width="100" height="50" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+          <text x="610" y="52" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#4fc3f7">Session</text>
+          <text x="610" y="67" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Redis/Memcached</text>
+          <line x1="530" y1="75" x2="558" y2="60" stroke="#5a5a70" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- Cache -->
+          <rect x="560" y="100" width="100" height="50" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1"/>
+          <text x="610" y="122" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ce93d8">Cache</text>
+          <text x="610" y="137" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Redis cluster</text>
+          <line x1="530" y1="105" x2="558" y2="120" stroke="#5a5a70" stroke-width="1" stroke-dasharray="3,3"/>
+        </svg>
+      </div>
+    </div>
+    <div id="scale-vert" class="tab-content">
+      <div class="callout amber"><strong>Vertical scaling</strong> is the simplest first move — upgrade RAM, CPU, or switch to NVMe. Use it early. When you hit hardware limits or cost ceiling, move to horizontal scaling.</div>
+      <table class="comp-table" style="margin-top:1rem;">
+        <tr><th></th><th>Vertical (Scale Up)</th><th>Horizontal (Scale Out)</th></tr>
+        <tr><td>Method</td><td>Bigger machine</td><td>More machines</td></tr>
+        <tr><td>Complexity</td><td style="color:var(--green);">Low</td><td style="color:var(--amber);">High</td></tr>
+        <tr><td>SPOF</td><td style="color:var(--red);">Yes</td><td style="color:var(--green);">No</td></tr>
+        <tr><td>Limit</td><td style="color:var(--red);">Hardware ceiling</td><td style="color:var(--green);">Near unlimited</td></tr>
+        <tr><td>Cost</td><td style="color:var(--amber);">Expensive per unit</td><td style="color:var(--teal);">Commodity hardware</td></tr>
+        <tr><td>Downtime</td><td style="color:var(--red);">Requires restart</td><td style="color:var(--green);">Rolling deploys</td></tr>
+      </table>
+    </div>
+    <div id="scale-db" class="tab-content">
+      <div class="three-col">
+        <div class="card"><div class="card-title" style="color:var(--teal);">Read Replicas</div><div class="card-body" style="margin-top:0.5rem;">Primary handles writes, replicas handle reads. Works well for read-heavy systems. Replication lag is a trade-off.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--accent);">Sharding</div><div class="card-body" style="margin-top:0.5rem;">Partition data horizontally by a shard key (user_id, geo). Each shard is an independent DB. Enables near-infinite scale but complicates joins/transactions.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--amber);">Federation</div><div class="card-body" style="margin-top:0.5rem;">Split DB by function — users DB, products DB, orders DB. Reduces write load per DB. Cross-DB joins become application-level.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LOAD BALANCING ── -->
+<section class="section" id="loadbalancing">
+  <div class="section-id">// 05 — load balancing</div>
+  <h2 class="section-title">Load Balancing</h2>
+  <p class="section-desc">Distribute traffic across servers to maximize throughput, minimize latency, and avoid overloading any single server.</p>
+  <div class="card-grid">
+    <div class="card"><div class="card-title" style="color:var(--teal);">Round Robin</div><div class="card-body" style="margin-top:0.4rem;">Requests distributed sequentially. Simple, equal distribution. No awareness of server load.</div></div>
+    <div class="card"><div class="card-title" style="color:var(--accent);">Weighted RR</div><div class="card-body" style="margin-top:0.4rem;">Servers get weight proportional to capacity. Server with 8 cores gets 2× requests vs 4-core server.</div></div>
+    <div class="card"><div class="card-title" style="color:var(--amber);">Least Connections</div><div class="card-body" style="margin-top:0.4rem;">Route to server with fewest active connections. Better for long-lived connections (WebSocket, streaming).</div></div>
+    <div class="card"><div class="card-title" style="color:var(--blue);">IP Hash</div><div class="card-body" style="margin-top:0.4rem;">Hash client IP → always same server. Ensures session affinity. Problem: hot spots if some IPs get more traffic.</div></div>
+    <div class="card"><div class="card-title" style="color:var(--purple);">Random</div><div class="card-body" style="margin-top:0.4rem;">Pick a random server. With enough servers, approximates even distribution. Extremely simple.</div></div>
+    <div class="card"><div class="card-title" style="color:var(--green);">Resource-Based</div><div class="card-body" style="margin-top:0.4rem;">Route based on real-time CPU/memory metrics reported by servers. Most intelligent but highest overhead.</div></div>
+  </div>
+  <div style="margin-top:1.5rem;">
+    <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:0.75rem;">L4 vs L7 Load Balancing</div>
+    <table class="comp-table">
+      <tr><th>Feature</th><th>Layer 4 (Transport)</th><th>Layer 7 (Application)</th></tr>
+      <tr><td>Operates on</td><td>IP + TCP/UDP port</td><td>HTTP headers, URL, cookies, body</td></tr>
+      <tr><td>Speed</td><td style="color:var(--green);">Faster — no inspection</td><td style="color:var(--amber);">Slightly slower — DPI</td></tr>
+      <tr><td>Intelligence</td><td>Basic routing</td><td>Content-based routing, A/B testing</td></tr>
+      <tr><td>SSL termination</td><td>No (or passthrough)</td><td style="color:var(--green);">Yes</td></tr>
+      <tr><td>Examples</td><td>AWS NLB, HAProxy TCP</td><td>Nginx, AWS ALB, Envoy</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── CACHING ── -->
+<section class="section" id="caching">
+  <div class="section-id">// 06 — caching</div>
+  <h2 class="section-title">Caching</h2>
+  <p class="section-desc">Store frequently accessed data in fast storage. One of the biggest levers for performance at scale.</p>
+  <div class="layer-stack" style="margin-bottom:1.5rem;">
+    <div class="layer" style="background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.2);">
+      <span class="layer-name" style="color:var(--accent);">Client Cache</span>
+      <span class="layer-detail" style="color:var(--text3);">Browser cache, HTTP Cache-Control headers</span>
+    </div>
+    <div class="layer" style="background:rgba(0,212,170,0.08);border:1px solid rgba(0,212,170,0.2);">
+      <span class="layer-name" style="color:var(--teal);">CDN Cache</span>
+      <span class="layer-detail" style="color:var(--text3);">Edge servers — Cloudflare, Akamai, CloudFront</span>
+    </div>
+    <div class="layer" style="background:rgba(79,195,247,0.08);border:1px solid rgba(79,195,247,0.2);">
+      <span class="layer-name" style="color:var(--blue);">Server-Side Cache</span>
+      <span class="layer-detail" style="color:var(--text3);">In-process (Guava), Redis, Memcached</span>
+    </div>
+    <div class="layer" style="background:rgba(255,179,71,0.08);border:1px solid rgba(255,179,71,0.2);">
+      <span class="layer-name" style="color:var(--amber);">DB Query Cache</span>
+      <span class="layer-detail" style="color:var(--text3);">MySQL query cache, Read replicas</span>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('cache-strat','cache-tabs')">Strategies</button>
+    <button class="tab-btn" onclick="showTab('cache-evict','cache-tabs')">Eviction</button>
+    <button class="tab-btn" onclick="showTab('cache-prob','cache-tabs')">Cache Problems</button>
+  </div>
+  <div id="cache-tabs">
+    <div id="cache-strat" class="tab-content active">
+      <div class="two-col">
+        <div class="card"><div class="card-title" style="color:var(--teal);">Cache-Aside (Lazy Loading)</div><div class="card-body" style="margin-top:0.5rem;">App checks cache first. On miss, reads DB, writes to cache, returns. Most common pattern. Cache only what's needed. Risk: stale data.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--accent);">Write-Through</div><div class="card-body" style="margin-top:0.5rem;">Write to cache and DB simultaneously. Cache always in sync. Higher write latency. Good for read-heavy with critical consistency.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--amber);">Write-Behind (Write-Back)</div><div class="card-body" style="margin-top:0.5rem;">Write to cache only; persist to DB asynchronously later. Very fast writes. Risk of data loss if cache fails before flush.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--blue);">Read-Through</div><div class="card-body" style="margin-top:0.5rem;">Cache sits in front of DB. Cache fetches from DB on miss automatically. Simplifies app logic. Cache becomes the primary data source interface.</div></div>
+      </div>
+    </div>
+    <div id="cache-evict" class="tab-content">
+      <div class="card-grid">
+        <div class="card"><div class="card-title" style="color:var(--accent);">LRU — Least Recently Used</div><div class="card-body" style="margin-top:0.4rem;">Evict the item not accessed for the longest time. Most commonly used. Works well for temporal locality patterns.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--teal);">LFU — Least Frequently Used</div><div class="card-body" style="margin-top:0.4rem;">Evict the item accessed fewest times. Better for skewed access patterns. More complex to implement.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--amber);">FIFO — First In First Out</div><div class="card-body" style="margin-top:0.4rem;">Evict the oldest added item. Simple. Doesn't account for access frequency or recency.</div></div>
+        <div class="card"><div class="card-title" style="color:var(--blue);">TTL — Time To Live</div><div class="card-body" style="margin-top:0.4rem;">Items expire after a set time. Ensures freshness. Combine with LRU for best results.</div></div>
+      </div>
+    </div>
+    <div id="cache-prob" class="tab-content">
+      <div class="two-col">
+        <div>
+          <div class="card" style="margin-bottom:1rem;border-color:rgba(255,82,82,0.25);">
+            <div class="card-title" style="color:var(--red);">Cache Stampede / Thundering Herd</div>
+            <div class="card-body" style="margin-top:0.5rem;">Many requests hit an expired cache simultaneously, all go to DB. Fix: mutex lock, probabilistic early expiration, or staggered TTLs.</div>
+          </div>
+          <div class="card" style="border-color:rgba(255,82,82,0.25);">
+            <div class="card-title" style="color:var(--red);">Cache Penetration</div>
+            <div class="card-body" style="margin-top:0.5rem;">Queries for non-existent keys bypass cache every time. Fix: cache null results, use Bloom filter to reject invalid keys early.</div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:1rem;border-color:rgba(255,82,82,0.25);">
+            <div class="card-title" style="color:var(--red);">Cache Avalanche</div>
+            <div class="card-body" style="margin-top:0.5rem;">Many cached items expire at the same time — massive DB load spike. Fix: randomize TTLs, use circuit breakers, warm cache on startup.</div>
+          </div>
+          <div class="card" style="border-color:rgba(255,179,71,0.25);">
+            <div class="card-title" style="color:var(--amber);">Stale Data</div>
+            <div class="card-body" style="margin-top:0.5rem;">Cache returns outdated data. Fix: Write-through pattern, short TTL, event-driven cache invalidation via pub/sub.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DATABASES ── -->
+<section class="section" id="databases">
+  <div class="section-id">// 07 — databases</div>
+  <h2 class="section-title">Database Design</h2>
+  <p class="section-desc">Choosing the right database is one of the most consequential decisions in HLD.</p>
+  <table class="comp-table" style="margin-bottom:1.5rem;">
+    <tr><th>Type</th><th>Examples</th><th>Best For</th><th>Trade-offs</th></tr>
+    <tr><td style="color:var(--accent);">Relational (SQL)</td><td>PostgreSQL, MySQL</td><td>ACID transactions, complex joins, structured data</td><td>Harder to scale horizontally, rigid schema</td></tr>
+    <tr><td style="color:var(--teal);">Document</td><td>MongoDB, Firestore</td><td>Flexible schema, nested data, rapid iteration</td><td>No cross-document transactions, eventual consistency</td></tr>
+    <tr><td style="color:var(--amber);">Key-Value</td><td>Redis, DynamoDB</td><td>Sessions, caching, leaderboards, simple lookups</td><td>Limited query capabilities, no relations</td></tr>
+    <tr><td style="color:var(--blue);">Wide-Column</td><td>Cassandra, HBase</td><td>Time-series, IoT, write-heavy, huge scale</td><td>No joins, eventual consistency, complex data model</td></tr>
+    <tr><td style="color:var(--purple);">Graph</td><td>Neo4j, Neptune</td><td>Social networks, recommendations, fraud detection</td><td>Niche, poor for non-graph queries</td></tr>
+    <tr><td style="color:var(--green);">Search Engine</td><td>Elasticsearch</td><td>Full-text search, log analytics</td><td>Not a primary store, syncing complexity</td></tr>
+    <tr><td style="color:var(--red);">Time-Series</td><td>InfluxDB, TimescaleDB</td><td>Metrics, monitoring, IoT sensor data</td><td>Not general purpose</td></tr>
+  </table>
+  <div class="two-col">
+    <div>
+      <div class="callout"><strong>Database Replication:</strong> Primary receives all writes. Replicas sync asynchronously (slight lag). Reads distributed across replicas. Used by almost every large-scale system.</div>
+      <div class="callout teal" style="margin-top:0.75rem;"><strong>Database Sharding:</strong> Partition data by shard key (e.g. user_id % N). Each shard is a separate DB. Enables horizontal scale. Avoid hotspots — use consistent hashing.</div>
+    </div>
+    <div>
+      <div class="callout amber"><strong>When to denormalize:</strong> Normalize for write performance and data integrity. Denormalize for read performance — pre-join data, store derived fields. In NoSQL systems, model data around query patterns, not entities.</div>
+      <div class="callout" style="margin-top:0.75rem;"><strong>ACID vs BASE:</strong> SQL databases offer ACID (Atomicity, Consistency, Isolation, Durability). NoSQL often offers BASE (Basically Available, Soft state, Eventually consistent). Pick based on business requirements.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MESSAGING ── -->
+<section class="section" id="messaging">
+  <div class="section-id">// 08 — async communication</div>
+  <h2 class="section-title">Message Queues & Event Streaming</h2>
+  <p class="section-desc">Decouple services, handle spikes, and enable async processing with queues and streams.</p>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// message queue architecture — producer → queue → consumer</div>
+    <svg width="100%" viewBox="0 0 680 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Producers -->
+      <rect x="10" y="20" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="55" y="38" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">Producer A</text>
+      <text x="55" y="53" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Order Service</text>
+      <rect x="10" y="80" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="55" y="98" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">Producer B</text>
+      <text x="55" y="113" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Payment Svc</text>
+      <!-- Arrows -->
+      <line x1="100" y1="40" x2="170" y2="65" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr2)"/>
+      <line x1="100" y1="100" x2="170" y2="75" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr2)"/>
+      <!-- Queue/Broker -->
+      <rect x="170" y="40" width="150" height="60" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="245" y="62" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#6c63ff">Message Broker</text>
+      <text x="245" y="78" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Kafka / RabbitMQ / SQS</text>
+      <text x="245" y="92" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#3a3a5a">topic: order-events</text>
+      <!-- Arrows out -->
+      <line x1="320" y1="60" x2="400" y2="35" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr2)"/>
+      <line x1="320" y1="70" x2="400" y2="70" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr2)"/>
+      <line x1="320" y1="80" x2="400" y2="105" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr2)"/>
+      <!-- Consumers -->
+      <rect x="400" y="15" width="110" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1"/>
+      <text x="455" y="33" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Email Service</text>
+      <text x="455" y="48" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">send confirmation</text>
+      <rect x="400" y="50" width="110" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1"/>
+      <text x="455" y="68" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Inventory Svc</text>
+      <text x="455" y="83" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">deduct stock</text>
+      <rect x="400" y="85" width="110" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1"/>
+      <text x="455" y="103" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Analytics Svc</text>
+      <text x="455" y="118" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">log event</text>
+      <!-- DLQ -->
+      <rect x="540" y="50" width="120" height="40" rx="6" fill="#1e1e2e" stroke="#ff5252" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="600" y="68" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ff5252">Dead Letter Q</text>
+      <text x="600" y="83" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">failed messages</text>
+      <line x1="510" y1="70" x2="538" y2="70" stroke="#ff5252" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arr2)"/>
+    </svg>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent);">Kafka — Event Streaming</div>
+      <div class="card-body" style="margin-top:0.5rem;">Distributed log. Messages persist for configurable retention. Multiple consumers can replay. Partitions enable parallelism. Ideal for event sourcing, analytics pipelines, activity feeds. Throughput: millions of messages/sec.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--teal);">RabbitMQ — Task Queue</div>
+      <div class="card-body" style="margin-top:0.5rem;">Message broker with routing, priority queues, and dead-letter queues. Messages deleted after consumption. Ideal for task distribution, job queues, RPC patterns. AMQP protocol.</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:1rem;"><strong>Why queues?</strong> — (1) Decoupling: producers don't wait for consumers. (2) Load leveling: absorb traffic spikes. (3) Reliability: messages persist if consumer crashes. (4) Fan-out: one event → many consumers independently.</div>
+</section>
+
+<!-- ── CDN ── -->
+<section class="section" id="cdn">
+  <div class="section-id">// 09 — content delivery</div>
+  <h2 class="section-title">CDN & DNS</h2>
+  <p class="section-desc">Bring content closer to users. Serve from the edge, not from a single origin.</p>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// cdn architecture — anycast routing</div>
+    <svg width="100%" viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Origin -->
+      <rect x="290" y="65" width="120" height="50" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="350" y="88" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Origin Server</text>
+      <text x="350" y="103" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">us-east-1</text>
+      <!-- Edge nodes -->
+      <rect x="30" y="20" width="100" height="45" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1"/>
+      <text x="80" y="40" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Edge · Mumbai</text>
+      <text x="80" y="55" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">cached assets</text>
+      <rect x="30" y="115" width="100" height="45" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1"/>
+      <text x="80" y="134" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Edge · London</text>
+      <text x="80" y="149" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">cached assets</text>
+      <rect x="565" y="20" width="110" height="45" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1"/>
+      <text x="620" y="40" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Edge · Singapore</text>
+      <text x="620" y="55" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">cached assets</text>
+      <rect x="565" y="115" width="110" height="45" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1"/>
+      <text x="620" y="134" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Edge · São Paulo</text>
+      <text x="620" y="149" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">cached assets</text>
+      <!-- Users -->
+      <circle cx="10" cy="70" r="6" fill="#00d4aa"/>
+      <text x="10" y="85" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">User</text>
+      <!-- Lines edge to origin -->
+      <line x1="130" y1="42" x2="290" y2="80" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr3)"/>
+      <line x1="130" y1="137" x2="290" y2="100" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr3)"/>
+      <line x1="565" y1="42" x2="410" y2="80" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr3)"/>
+      <line x1="565" y1="137" x2="410" y2="100" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arr3)"/>
+      <!-- Cache miss label -->
+      <text x="200" y="55" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#3a3a5a">cache miss only</text>
+    </svg>
+  </div>
+  <div class="two-col">
+    <div class="callout teal"><strong>CDN Cache Hit:</strong> User requests asset → CDN edge has it cached → returns immediately from nearby server (low latency, ~5-20ms).</div>
+    <div class="callout amber"><strong>CDN Cache Miss:</strong> Edge doesn't have asset → fetches from origin → caches it → returns to user. Subsequent requests served from edge.</div>
+  </div>
+  <div class="interview-q" style="margin-top:1rem;">
+    <div class="iq-label">Interview Tip</div>
+    <div class="iq-q">What is Anycast and how do CDNs use it?</div>
+    <div class="iq-a">Anycast assigns the same IP address to multiple servers in different locations. BGP routes users to the topologically nearest server automatically. CDNs use this so users hit the closest edge node without any DNS-based routing — the network itself makes the routing decision.</div>
+  </div>
+</section>
+
+<!-- ── CAP THEOREM ── -->
+<section class="section" id="cap">
+  <div class="section-id">// 10 — distributed systems theory</div>
+  <h2 class="section-title">CAP Theorem</h2>
+  <p class="section-desc">In a distributed system, during a network partition, you must choose between Consistency and Availability. You cannot have all three simultaneously.</p>
+  <div class="diagram-wrap" style="text-align:center;">
+    <div class="diagram-title">// the CAP triangle</div>
+    <svg width="100%" viewBox="0 0 500 260" xmlns="http://www.w3.org/2000/svg">
+      <!-- Triangle -->
+      <polygon points="250,20 50,220 450,220" fill="none" stroke="#3a3a5a" stroke-width="1.5"/>
+      <!-- Edge labels -->
+      <text x="120" y="145" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#5a5a70" transform="rotate(-57,120,145)">CP systems</text>
+      <text x="380" y="145" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#5a5a70" transform="rotate(57,380,145)">AP systems</text>
+      <text x="250" y="240" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#5a5a70">CA systems (no partition)</text>
+      <!-- Vertices -->
+      <circle cx="250" cy="20" r="28" fill="#1a1a24" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="250" y="17" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Consistency</text>
+      <text x="250" y="30" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">all nodes same</text>
+      <circle cx="50" cy="220" r="28" fill="#1a1a24" stroke="#00d4aa" stroke-width="1.5"/>
+      <text x="50" y="217" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">Availability</text>
+      <text x="50" y="230" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">always responds</text>
+      <circle cx="450" cy="220" r="28" fill="#1a1a24" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="450" y="213" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Partition</text>
+      <text x="450" y="226" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Tolerance</text>
+      <!-- Examples -->
+      <circle cx="165" cy="120" r="5" fill="#6c63ff"/>
+      <text x="165" y="108" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">HBase</text>
+      <circle cx="145" cy="140" r="5" fill="#6c63ff"/>
+      <text x="145" y="128" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">ZooKeeper</text>
+      <circle cx="355" cy="120" r="5" fill="#00d4aa"/>
+      <text x="355" y="108" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">Cassandra</text>
+      <circle cx="330" cy="140" r="5" fill="#00d4aa"/>
+      <text x="360" y="128" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">DynamoDB</text>
+      <circle cx="250" cy="205" r="5" fill="#ffb347"/>
+      <text x="250" y="195" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">MySQL (single)</text>
+    </svg>
+  </div>
+  <div class="three-col">
+    <div class="callout"><strong>CP systems</strong> sacrifice availability during a partition. All nodes stay consistent — if one can't confirm, it returns an error. Ex: HBase, Zookeeper, MongoDB (strong mode).</div>
+    <div class="callout teal"><strong>AP systems</strong> sacrifice consistency during a partition. All nodes remain available but may return stale data. Ex: Cassandra, CouchDB, DynamoDB.</div>
+    <div class="callout amber"><strong>PACELC extension:</strong> Even without partition, there's a trade-off between latency and consistency. Systems must choose: low latency (eventual consistency) or high consistency (higher latency).</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════ -->
+<!-- EXAMPLE SYSTEMS -->
+<!-- ══════════════════════════════════ -->
+
+<!-- ── URL SHORTENER ── -->
+<section class="section" id="url-shortener">
+  <div class="section-id">// example 01</div>
+  <div class="example-header">
+    <div>
+      <div class="example-name">URL Shortener</div>
+      <div class="example-meta">like bit.ly / TinyURL — read-heavy, globally distributed</div>
+    </div>
+    <div>
+      <span class="badge badge-teal">100M URLs/day</span>
+      <span class="badge badge-accent">10:1 read/write</span>
+      <span class="badge badge-blue">~7 chars short code</span>
+    </div>
+  </div>
+  <div class="metric-strip">
+    <div class="metric"><div class="metric-val" style="color:var(--teal);">1,160</div><div class="metric-label">writes / sec</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--accent);">11,600</div><div class="metric-label">reads / sec</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--amber);">36 TB</div><div class="metric-label">storage / year</div></div>
+    <div class="metric"><div class="metric-val" style="color:var(--blue);">&lt;10ms</div><div class="metric-label">redirect latency</div></div>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// url shortener — high level design</div>
+    <svg width="100%" viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Client -->
+      <rect x="10" y="75" width="80" height="50" rx="6" fill="#1e1e2e" stroke="#3a3a5a" stroke-width="1"/>
+      <text x="50" y="98" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#9898b0">Client</text>
+      <line x1="90" y1="100" x2="115" y2="100" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr4)"/>
+      <!-- LB -->
+      <rect x="115" y="75" width="80" height="50" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="155" y="95" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Load</text>
+      <text x="155" y="110" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Balancer</text>
+      <line x1="195" y1="100" x2="225" y2="100" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr4)"/>
+      <!-- App servers -->
+      <rect x="225" y="55" width="90" height="45" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="270" y="73" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">App Server</text>
+      <text x="270" y="87" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">encode/decode</text>
+      <rect x="225" y="105" width="90" height="45" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="270" y="123" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">App Server</text>
+      <text x="270" y="137" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">encode/decode</text>
+      <!-- Cache -->
+      <rect x="345" y="20" width="95" height="45" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1"/>
+      <text x="392" y="38" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ce93d8">Redis Cache</text>
+      <text x="392" y="53" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">shortcode → URL</text>
+      <!-- DB -->
+      <rect x="345" y="75" width="95" height="50" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="392" y="97" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">SQL Database</text>
+      <text x="392" y="112" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">id | code | url | user</text>
+      <!-- ID gen -->
+      <rect x="345" y="140" width="95" height="45" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+      <text x="392" y="158" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#4fc3f7">ID Generator</text>
+      <text x="392" y="173" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">snowflake / counter</text>
+      <!-- Arrows -->
+      <line x1="315" y1="77" x2="343" y2="42" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr4)"/>
+      <line x1="315" y1="100" x2="343" y2="100" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr4)"/>
+      <line x1="315" y1="127" x2="343" y2="157" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr4)"/>
+      <!-- Cleanup svc -->
+      <rect x="470" y="55" width="100" height="45" rx="6" fill="#1e1e2e" stroke="#ff5252" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="520" y="73" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ff5252">Cleanup Svc</text>
+      <text x="520" y="88" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">expire old URLs</text>
+      <line x1="440" y1="90" x2="468" y2="77" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- Analytics -->
+      <rect x="470" y="115" width="100" height="45" rx="6" fill="#1e1e2e" stroke="#69f0ae" stroke-width="1"/>
+      <text x="520" y="133" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#69f0ae">Analytics</text>
+      <text x="520" y="148" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">click tracking</text>
+      <line x1="440" y1="110" x2="468" y2="130" stroke="#3a3a5a" stroke-width="1" stroke-dasharray="3,3"/>
+    </svg>
+  </div>
+  <div class="two-col">
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:0.75rem;">Encoding Strategy</div>
+      <div class="code-block">
+<span class="cm">// Base62 encoding</span>
+<span class="cm">// chars: 0-9, a-z, A-Z = 62 chars</span>
+<span class="cm">// 7 chars = 62^7 = 3.5 trillion URLs</span>
+
+<span class="kw">function</span> <span class="fn">encode</span>(id):
+  chars = <span class="str">"0123456789abcdefg...Z"</span>
+  result = <span class="str">""</span>
+  <span class="kw">while</span> id > <span class="num">0</span>:
+    result = chars[id % <span class="num">62</span>] + result
+    id = id // <span class="num">62</span>
+  <span class="kw">return</span> result.padStart(<span class="num">7</span>, <span class="str">'0'</span>)
+      </div>
+    </div>
+    <div>
+      <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:0.75rem;">Key Design Decisions</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-title">Read path → cache first</div><div class="tl-body">80%+ of requests are redirects. Cache shortcode→URL in Redis with 20min TTL. 99% cache hit rate expected.</div></div>
+        <div class="tl-item"><div class="tl-title">ID generation → distributed counter</div><div class="tl-body">Use a ticket server or Snowflake IDs to generate unique monotonically increasing IDs. Avoid UUID (too long to encode efficiently).</div></div>
+        <div class="tl-item"><div class="tl-title">Custom URLs → hash collision check</div><div class="tl-body">User-defined codes stored separately. Check uniqueness before insert. Use optimistic locking.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TWITTER ── -->
+<section class="section" id="twitter">
+  <div class="section-id">// example 02</div>
+  <div class="example-header">
+    <div>
+      <div class="example-name">Twitter / Social Feed</div>
+      <div class="example-meta">news feed, follow graph, fanout — the classic hard system design problem</div>
+    </div>
+    <div>
+      <span class="badge badge-teal">150M DAU</span>
+      <span class="badge badge-accent">300K TPS peak</span>
+      <span class="badge badge-amber">100:1 read/write</span>
+    </div>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// twitter feed — fanout on write vs fanout on read</div>
+    <svg width="100%" viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Tweet posted -->
+      <rect x="10" y="80" width="90" height="50" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1.5"/>
+      <text x="55" y="100" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#00d4aa">User posts</text>
+      <text x="55" y="114" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">tweet_id + text</text>
+      <line x1="100" y1="105" x2="125" y2="105" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <!-- Tweet DB -->
+      <rect x="125" y="80" width="90" height="50" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="170" y="100" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ffb347">Tweet DB</text>
+      <text x="170" y="115" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">persist tweet</text>
+      <line x1="215" y1="105" x2="240" y2="105" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <!-- Fanout Service -->
+      <rect x="240" y="70" width="100" height="70" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="290" y="95" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Fanout</text>
+      <text x="290" y="110" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#6c63ff">Service</text>
+      <text x="290" y="128" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">push to followers</text>
+      <!-- Kafka -->
+      <rect x="240" y="155" width="100" height="40" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+      <text x="290" y="173" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#4fc3f7">Kafka</text>
+      <text x="290" y="187" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">tweet stream</text>
+      <line x1="290" y1="140" x2="290" y2="153" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <!-- Follow Graph -->
+      <rect x="370" y="155" width="100" height="40" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1"/>
+      <text x="420" y="173" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ce93d8">Follow Graph</text>
+      <text x="420" y="187" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Redis/Graph DB</text>
+      <line x1="340" y1="175" x2="368" y2="175" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <!-- Feed Cache -->
+      <rect x="375" y="60" width="110" height="70" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1.5"/>
+      <text x="430" y="82" text-anchor="middle" font-family="DM Mono" font-size="10" fill="#ce93d8">Feed Cache</text>
+      <text x="430" y="97" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">Redis sorted set</text>
+      <text x="430" y="112" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#5a5a70">per-user timeline</text>
+      <line x1="340" y1="105" x2="373" y2="95" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <!-- Followers -->
+      <rect x="515" y="20" width="80" height="35" rx="6" fill="#1e1e2e" stroke="#5a5a70" stroke-width="1"/>
+      <text x="555" y="38" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#9898b0">Follower A</text>
+      <rect x="515" y="62" width="80" height="35" rx="6" fill="#1e1e2e" stroke="#5a5a70" stroke-width="1"/>
+      <text x="555" y="80" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#9898b0">Follower B</text>
+      <rect x="515" y="104" width="80" height="35" rx="6" fill="#1e1e2e" stroke="#5a5a70" stroke-width="1"/>
+      <text x="555" y="122" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#9898b0">Follower C</text>
+      <line x1="485" y1="80" x2="513" y2="37" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <line x1="485" y1="90" x2="513" y2="79" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <line x1="485" y1="100" x2="513" y2="121" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr5)"/>
+      <!-- Celebrity note -->
+      <rect x="610" y="60" width="82" height="50" rx="6" fill="#1e1e2e" stroke="#ff5252" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="651" y="80" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff5252">Celebrity</text>
+      <text x="651" y="94" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">100M followers</text>
+      <text x="651" y="104" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">→ fanout on read</text>
+    </svg>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title" style="color:var(--teal);">Fanout on Write (Push model)</div>
+      <div class="card-body" style="margin-top:0.5rem;">When a tweet is posted, immediately push to all followers' feed caches. Fast reads — just fetch pre-computed timeline. Expensive for celebrities (100M+ followers). Most users use this.</div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent);">Fanout on Read (Pull model)</div>
+      <div class="card-body" style="margin-top:0.5rem;">When a user opens their feed, fetch tweets from everyone they follow and merge. Slow reads. Works well for low-follower accounts. Celebrities (Elon, Obama) use this to avoid write amplification.</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:1rem;"><strong>Twitter's hybrid approach:</strong> Regular users → fanout on write. Celebrities and accounts with 1M+ followers → fanout on read. When reading, merge pre-computed timeline cache with celebrity tweet fetches in real time.</div>
+</section>
+
+<!-- ── YOUTUBE ── -->
+<section class="section" id="youtube">
+  <div class="section-id">// example 03</div>
+  <div class="example-header">
+    <div>
+      <div class="example-name">YouTube / Video Platform</div>
+      <div class="example-meta">video upload, transcoding, streaming — storage-intensive system</div>
+    </div>
+    <div>
+      <span class="badge badge-teal">2B MAU</span>
+      <span class="badge badge-accent">500h video/min</span>
+      <span class="badge badge-amber">1B hours watched/day</span>
+    </div>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// youtube — video upload and streaming pipeline</div>
+    <svg width="100%" viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr6" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Upload flow - top -->
+      <text x="10" y="18" font-family="DM Mono" font-size="9" fill="#5a5a70">UPLOAD PATH</text>
+      <rect x="10" y="25" width="75" height="40" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="47" y="43" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">Creator</text>
+      <text x="47" y="57" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">uploads video</text>
+      <line x1="85" y1="45" x2="105" y2="45" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="105" y="25" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="150" y="43" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">Upload API</text>
+      <text x="150" y="57" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">resumable upload</text>
+      <line x1="195" y1="45" x2="215" y2="45" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="215" y="25" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="260" y="43" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">Raw Storage</text>
+      <text x="260" y="57" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">S3 bucket</text>
+      <line x1="305" y1="45" x2="325" y2="45" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="325" y="15" width="100" height="60" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1.5"/>
+      <text x="375" y="37" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">Transcoding</text>
+      <text x="375" y="52" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">Pipeline</text>
+      <text x="375" y="67" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">360p/720p/1080p/4K</text>
+      <line x1="425" y1="45" x2="445" y2="45" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="445" y="25" width="95" height="40" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="492" y="43" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">CDN Upload</text>
+      <text x="492" y="57" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">edge distribution</text>
+      <!-- Metadata -->
+      <rect x="445" y="80" width="95" height="40" rx="6" fill="#1e1e2e" stroke="#69f0ae" stroke-width="1"/>
+      <text x="492" y="98" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#69f0ae">Metadata DB</text>
+      <text x="492" y="112" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">title/desc/tags</text>
+      <line x1="375" y1="75" x2="443" y2="95" stroke="#5a5a70" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr6)"/>
+      <!-- Watch flow - bottom -->
+      <text x="10" y="135" font-family="DM Mono" font-size="9" fill="#5a5a70">STREAMING PATH</text>
+      <rect x="10" y="142" width="75" height="40" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="47" y="160" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">Viewer</text>
+      <text x="47" y="174" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">requests video</text>
+      <line x1="85" y1="162" x2="105" y2="162" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="105" y="142" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="150" y="160" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">API Server</text>
+      <text x="150" y="174" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">get stream URL</text>
+      <line x1="195" y1="162" x2="215" y2="162" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="215" y="142" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="260" y="160" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">CDN Edge</text>
+      <text x="260" y="174" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">HLS/DASH chunks</text>
+      <line x1="305" y1="162" x2="325" y2="162" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr6)"/>
+      <rect x="325" y="142" width="95" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="372" y="160" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">Video Chunks</text>
+      <text x="372" y="174" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">adaptive bitrate</text>
+      <!-- Rec engine -->
+      <rect x="560" y="100" width="130" height="50" rx="6" fill="#1e1e2e" stroke="#ff6584" stroke-width="1"/>
+      <text x="625" y="120" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff6584">Recommendation</text>
+      <text x="625" y="134" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff6584">Engine</text>
+      <text x="625" y="145" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">ML / collaborative filter</text>
+    </svg>
+  </div>
+  <div class="three-col">
+    <div class="callout"><strong>Transcoding:</strong> Every video is transcoded into multiple resolutions (360p/720p/1080p/4K) and formats (H.264, VP9, AV1). Uses a distributed worker pool — massively parallelizable.</div>
+    <div class="callout teal"><strong>Adaptive Bitrate:</strong> HLS/DASH protocols split video into small chunks. Player selects quality based on current bandwidth. Smooth playback even on poor networks.</div>
+    <div class="callout amber"><strong>Deduplication:</strong> YouTube stores billions of videos. Perceptual hashing detects duplicate/copyright content before storage. Saves massive storage costs.</div>
+  </div>
+</section>
+
+<!-- ── UBER ── -->
+<section class="section" id="uber">
+  <div class="section-id">// example 04</div>
+  <div class="example-header">
+    <div>
+      <div class="example-name">Uber / Ride Sharing</div>
+      <div class="example-meta">real-time location, matching, geospatial queries — latency-critical</div>
+    </div>
+    <div>
+      <span class="badge badge-teal">14M trips/day</span>
+      <span class="badge badge-accent">Real-time GPS</span>
+      <span class="badge badge-amber">Sub-second matching</span>
+    </div>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// uber — driver matching flow</div>
+    <svg width="100%" viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr7" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Driver -->
+      <rect x="10" y="30" width="80" height="50" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1"/>
+      <text x="50" y="52" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">Driver App</text>
+      <text x="50" y="66" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">GPS heartbeat</text>
+      <text x="50" y="76" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">every 4s</text>
+      <!-- Rider -->
+      <rect x="10" y="110" width="80" height="50" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+      <text x="50" y="132" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">Rider App</text>
+      <text x="50" y="146" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">request ride</text>
+      <text x="50" y="156" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">pickup location</text>
+      <!-- Websocket gateway -->
+      <rect x="120" y="60" width="95" height="60" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="167" y="82" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">WebSocket</text>
+      <text x="167" y="96" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">Gateway</text>
+      <text x="167" y="110" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">persistent conn</text>
+      <line x1="90" y1="55" x2="118" y2="80" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr7)"/>
+      <line x1="90" y1="135" x2="118" y2="110" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr7)"/>
+      <line x1="215" y1="90" x2="240" y2="90" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr7)"/>
+      <!-- Location svc -->
+      <rect x="240" y="20" width="95" height="50" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="287" y="40" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">Location Svc</text>
+      <text x="287" y="55" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">Redis Geo</text>
+      <text x="287" y="65" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">lat/lng/driver_id</text>
+      <line x1="287" y1="90" x2="287" y2="72" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr7)"/>
+      <!-- Matching engine -->
+      <rect x="240" y="100" width="95" height="60" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1.5"/>
+      <text x="287" y="122" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">Matching</text>
+      <text x="287" y="136" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">Engine</text>
+      <text x="287" y="150" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">nearest driver</text>
+      <line x1="335" y1="130" x2="365" y2="130" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr7)"/>
+      <!-- Pricing -->
+      <rect x="365" y="60" width="90" height="45" rx="6" fill="#1e1e2e" stroke="#69f0ae" stroke-width="1"/>
+      <text x="410" y="79" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#69f0ae">Pricing Svc</text>
+      <text x="410" y="93" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">surge pricing</text>
+      <line x1="287" y1="100" x2="365" y2="82" stroke="#5a5a70" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr7)"/>
+      <!-- Trip svc -->
+      <rect x="365" y="110" width="90" height="45" rx="6" fill="#1e1e2e" stroke="#ff6584" stroke-width="1"/>
+      <text x="410" y="129" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff6584">Trip Service</text>
+      <text x="410" y="143" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">create trip record</text>
+      <!-- Map svc -->
+      <rect x="490" y="30" width="100" height="50" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+      <text x="540" y="50" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">Maps / ETA</text>
+      <text x="540" y="65" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">Google Maps API</text>
+      <line x1="455" y1="82" x2="488" y2="60" stroke="#5a5a70" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr7)"/>
+      <!-- Notification -->
+      <rect x="490" y="110" width="100" height="50" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1"/>
+      <text x="540" y="130" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">Notifications</text>
+      <text x="540" y="144" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">push / SMS</text>
+      <line x1="455" y1="132" x2="488" y2="132" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr7)"/>
+    </svg>
+  </div>
+  <div class="callout"><strong>Geospatial indexing:</strong> Uber uses S2 geometry cells or geohashes to partition the earth into a grid. Redis GEO commands (`GEOADD`, `GEORADIUS`) enable O(log N) nearest-driver queries. Driver locations stored in Redis, updated every 4 seconds via GPS heartbeat.</div>
+  <div class="two-col" style="margin-top:1rem;">
+    <div class="interview-q">
+      <div class="iq-label">Key Interview Point</div>
+      <div class="iq-q">How does Uber handle surge pricing?</div>
+      <div class="iq-a">Surge is computed per geohash cell in real-time. Supply (available drivers) / Demand (ride requests) ratio determines multiplier. A separate Pricing Service runs this computation asynchronously and publishes prices to a cache. This is read at the time of trip creation.</div>
+    </div>
+    <div class="interview-q">
+      <div class="iq-label">Key Interview Point</div>
+      <div class="iq-q">How to scale the driver location service?</div>
+      <div class="iq-a">Redis Cluster with consistent hashing — shard by geohash region. Each shard owns a geographic area. Location updates (write-heavy) go to the correct shard via geohash → shard mapping. Read replicas per shard for query scalability.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHATSAPP ── -->
+<section class="section" id="whatsapp">
+  <div class="section-id">// example 05</div>
+  <div class="example-header">
+    <div>
+      <div class="example-name">WhatsApp / Chat System</div>
+      <div class="example-meta">real-time messaging, delivery receipts, end-to-end encryption</div>
+    </div>
+    <div>
+      <span class="badge badge-teal">2B users</span>
+      <span class="badge badge-accent">100B msgs/day</span>
+      <span class="badge badge-amber">E2E Encrypted</span>
+    </div>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// whatsapp — message delivery flow</div>
+    <svg width="100%" viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr8" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Sender -->
+      <rect x="10" y="60" width="75" height="50" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1.5"/>
+      <text x="47" y="80" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">User A</text>
+      <text x="47" y="95" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">sends msg</text>
+      <line x1="85" y1="85" x2="110" y2="85" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr8)"/>
+      <!-- WS Server A -->
+      <rect x="110" y="45" width="95" height="80" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="157" y="67" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">Chat Server A</text>
+      <text x="157" y="82" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">WebSocket</text>
+      <text x="157" y="97" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">User A connected</text>
+      <text x="157" y="113" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">here</text>
+      <line x1="205" y1="85" x2="230" y2="85" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr8)"/>
+      <!-- Message store -->
+      <rect x="230" y="25" width="95" height="50" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1.5"/>
+      <text x="277" y="45" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">Cassandra</text>
+      <text x="277" y="59" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">message store</text>
+      <text x="277" y="69" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">write-heavy</text>
+      <!-- Zookeeper / routing -->
+      <rect x="230" y="95" width="95" height="50" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1.5"/>
+      <text x="277" y="115" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">ZooKeeper</text>
+      <text x="277" y="129" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">user → server map</text>
+      <text x="277" y="139" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">which server is B on?</text>
+      <line x1="325" y1="85" x2="355" y2="85" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr8)"/>
+      <!-- Chat server B -->
+      <rect x="355" y="45" width="95" height="80" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="402" y="67" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">Chat Server B</text>
+      <text x="402" y="82" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">WebSocket</text>
+      <text x="402" y="97" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">User B connected</text>
+      <text x="402" y="113" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">here</text>
+      <line x1="450" y1="85" x2="475" y2="85" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr8)"/>
+      <!-- Receiver -->
+      <rect x="475" y="60" width="75" height="50" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="512" y="80" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">User B</text>
+      <text x="512" y="95" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">receives msg</text>
+      <!-- Push notification - offline -->
+      <rect x="565" y="30" width="120" height="50" rx="6" fill="#1e1e2e" stroke="#ff5252" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="625" y="50" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff5252">Push Notification</text>
+      <text x="625" y="64" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">if User B offline</text>
+      <text x="625" y="74" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">APNs / FCM</text>
+      <line x1="550" y1="70" x2="563" y2="55" stroke="#ff5252" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arr8)"/>
+      <!-- Receipts arrows back -->
+      <path d="M 512 112 Q 330 160 157 115" stroke="#5a5a70" stroke-width="1" fill="none" stroke-dasharray="4,3" marker-end="url(#arr8)"/>
+      <text x="330" y="160" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">delivery + read receipts (✓✓)</text>
+    </svg>
+  </div>
+  <div class="callout"><strong>E2E Encryption (Signal Protocol):</strong> Messages encrypted on sender's device, decrypted only on recipient's device. Server only sees ciphertext. Uses Diffie-Hellman key exchange, forward secrecy via rotating ratchet keys.</div>
+  <div class="callout teal" style="margin-top:0.75rem;"><strong>Message storage — Cassandra:</strong> Partition key = (user_id, conversation_id). Sort by timestamp. Optimized for "get last N messages for this conversation" — Cassandra's strong suit. Retention: 30 days online, then messages live only on devices.</div>
+</section>
+
+<!-- ── NETFLIX ── -->
+<section class="section" id="netflix">
+  <div class="section-id">// example 06</div>
+  <div class="example-header">
+    <div>
+      <div class="example-name">Netflix</div>
+      <div class="example-meta">video streaming, recommendations, resilience engineering at planetary scale</div>
+    </div>
+    <div>
+      <span class="badge badge-teal">260M subscribers</span>
+      <span class="badge badge-accent">15% global traffic</span>
+      <span class="badge badge-amber">Open Connect CDN</span>
+    </div>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">// netflix — microservices architecture</div>
+    <svg width="100%" viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#5a5a70"/></marker></defs>
+      <!-- Client -->
+      <rect x="10" y="90" width="75" height="40" rx="6" fill="#1e1e2e" stroke="#00d4aa" stroke-width="1.5"/>
+      <text x="47" y="110" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#00d4aa">Client</text>
+      <text x="47" y="122" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">TV/Mobile</text>
+      <line x1="85" y1="110" x2="110" y2="110" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <!-- API Gateway -->
+      <rect x="110" y="80" width="85" height="60" rx="6" fill="#1e1e2e" stroke="#6c63ff" stroke-width="1.5"/>
+      <text x="152" y="102" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">API</text>
+      <text x="152" y="116" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#6c63ff">Gateway</text>
+      <text x="152" y="130" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">Zuul</text>
+      <!-- Microservices -->
+      <rect x="225" y="10" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1"/>
+      <text x="270" y="28" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">Auth Service</text>
+      <text x="270" y="42" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">OAuth / JWT</text>
+      <rect x="225" y="60" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1"/>
+      <text x="270" y="78" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">Rec Engine</text>
+      <text x="270" y="92" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">ML / Spark</text>
+      <rect x="225" y="110" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+      <text x="270" y="128" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">Streaming Svc</text>
+      <text x="270" y="142" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">manifest / CDN URL</text>
+      <rect x="225" y="160" width="90" height="40" rx="6" fill="#1e1e2e" stroke="#69f0ae" stroke-width="1"/>
+      <text x="270" y="178" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#69f0ae">User Svc</text>
+      <text x="270" y="192" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">profiles / history</text>
+      <!-- Arrows LB to svcs -->
+      <line x1="195" y1="100" x2="223" y2="30" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <line x1="195" y1="105" x2="223" y2="80" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <line x1="195" y1="110" x2="223" y2="130" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <line x1="195" y1="115" x2="223" y2="175" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <!-- Data stores -->
+      <rect x="350" y="10" width="85" height="40" rx="6" fill="#1e1e2e" stroke="#ffb347" stroke-width="1"/>
+      <text x="392" y="28" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ffb347">MySQL</text>
+      <text x="392" y="42" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">user/billing</text>
+      <rect x="350" y="60" width="85" height="40" rx="6" fill="#1e1e2e" stroke="#ce93d8" stroke-width="1"/>
+      <text x="392" y="78" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ce93d8">Cassandra</text>
+      <text x="392" y="92" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">watch history</text>
+      <rect x="350" y="110" width="85" height="40" rx="6" fill="#1e1e2e" stroke="#4fc3f7" stroke-width="1"/>
+      <text x="392" y="128" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#4fc3f7">S3 + DynamoDB</text>
+      <text x="392" y="142" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">video metadata</text>
+      <rect x="350" y="160" width="85" height="40" rx="6" fill="#1e1e2e" stroke="#69f0ae" stroke-width="1"/>
+      <text x="392" y="178" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#69f0ae">Redis</text>
+      <text x="392" y="192" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">session/cache</text>
+      <!-- Arrows to DB -->
+      <line x1="315" y1="30" x2="348" y2="30" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <line x1="315" y1="80" x2="348" y2="80" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <line x1="315" y1="130" x2="348" y2="130" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <line x1="315" y1="180" x2="348" y2="180" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <!-- CDN -->
+      <rect x="460" y="80" width="110" height="60" rx="6" fill="#1e1e2e" stroke="#ff6584" stroke-width="1.5"/>
+      <text x="515" y="102" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff6584">Open Connect</text>
+      <text x="515" y="116" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff6584">CDN</text>
+      <text x="515" y="130" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">ISP-embedded servers</text>
+      <line x1="435" y1="130" x2="458" y2="115" stroke="#5a5a70" stroke-width="1" marker-end="url(#arr9)"/>
+      <!-- Chaos monkey -->
+      <rect x="470" y="160" width="110" height="45" rx="6" fill="#1e1e2e" stroke="#ff5252" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="525" y="178" text-anchor="middle" font-family="DM Mono" font-size="9" fill="#ff5252">Chaos Monkey</text>
+      <text x="525" y="192" text-anchor="middle" font-family="DM Mono" font-size="8" fill="#5a5a70">kill random services</text>
+    </svg>
+  </div>
+  <div class="three-col">
+    <div class="callout"><strong>Open Connect CDN:</strong> Netflix embeds its own servers inside ISP datacenters. Eliminates internet transit costs. Video served from within the ISP network — latency &lt;1ms. Stores popular content proactively.</div>
+    <div class="callout teal"><strong>Chaos Engineering:</strong> Chaos Monkey randomly kills production services in AWS. Forces engineers to build resilient systems that handle failure gracefully. Bulkheads, circuit breakers, fallbacks — all battle-tested.</div>
+    <div class="callout amber"><strong>Recommendations:</strong> Two-tier ML — offline batch (collaborative filtering, content-based) generates candidate sets. Online serving layer re-ranks for personalization, time of day, context. Delivered via Cassandra.</div>
+  </div>
+</section>
+
+<!-- ── DESIGN PATTERNS ── -->
+<section class="section" id="patterns">
+  <div class="section-id">// 11 — patterns</div>
+  <h2 class="section-title">Key Design Patterns</h2>
+  <p class="section-desc">Recurring solutions to common system design problems. Know these cold.</p>
+  <div class="two-col">
+    <div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color:var(--accent);">Circuit Breaker</div>
+        <div class="card-body" style="margin-top:0.4rem;">Prevent cascade failures. When a service fails repeatedly, open the circuit (stop calling it). After timeout, try again. States: Closed → Open → Half-Open. Netflix Hystrix is the classic impl.</div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color:var(--teal);">Saga Pattern</div>
+        <div class="card-body" style="margin-top:0.4rem;">Manage distributed transactions across microservices. A sequence of local transactions where each publishes an event. On failure, compensating transactions roll back. Choreography vs Orchestration.</div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color:var(--amber);">CQRS — Command Query Responsibility Segregation</div>
+        <div class="card-body" style="margin-top:0.4rem;">Separate read and write models. Writes go to command model (normalized). Reads go to query model (denormalized/materialized views). Eliminates read/write coupling.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--blue);">Event Sourcing</div>
+        <div class="card-body" style="margin-top:0.4rem;">Store all state changes as an append-only log of events rather than current state. Rebuild state by replaying events. Natural audit trail. Pairs well with CQRS.</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color:var(--purple);">Bulkhead</div>
+        <div class="card-body" style="margin-top:0.4rem;">Isolate elements of an app into pools so that if one fails, others continue. Like ship compartments — one flooding doesn't sink the ship. Thread pool isolation per downstream service.</div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color:var(--green);">Strangler Fig</div>
+        <div class="card-body" style="margin-top:0.4rem;">Gradually migrate a legacy monolith to microservices. New features built as services. Over time, strangle the monolith by routing more traffic to services. No big bang rewrite.</div>
+      </div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title" style="color:var(--red);">Sidecar</div>
+        <div class="card-body" style="margin-top:0.4rem;">Attach a helper container to the main service container. The sidecar handles cross-cutting concerns: logging, service mesh (Envoy), auth, rate limiting. Used in Kubernetes service mesh architectures.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--teal);">Rate Limiting</div>
+        <div class="card-body" style="margin-top:0.4rem;">Algorithms: Token Bucket (smooth bursts), Leaky Bucket (constant rate), Fixed Window Counter (simple), Sliding Window Log (accurate). Redis + Lua script for distributed rate limiting.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── INTERVIEW FRAMEWORK ── -->
+<section class="section" id="interview">
+  <div class="section-id">// 12 — interview strategy</div>
+  <h2 class="section-title">Interview Framework</h2>
+  <p class="section-desc">Follow this structured approach in every system design interview. Interviewers want to see your process, not just the answer.</p>
+  <div class="timeline" style="max-width:640px;">
+    <div class="tl-item">
+      <div class="tl-title">Step 1 — Clarify requirements (3–5 min)</div>
+      <div class="tl-body">Ask: Who are the users? What's the scale? What are the core features (MVP)? What's the read/write ratio? Any special constraints? Don't assume. Write down the answers visibly.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-title">Step 2 — Capacity estimation (2–3 min)</div>
+      <div class="tl-body">Calculate DAU → RPS (reads + writes). Storage per year. Bandwidth. This drives your architecture decisions — whether you need caching, sharding, CDN, etc.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-title">Step 3 — High-level design (5–8 min)</div>
+      <div class="tl-body">Draw the big boxes: clients, load balancer, API servers, database, cache. Define the APIs. Show the primary data flow. Get interviewer agreement before going deeper.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-title">Step 4 — Data model (3–5 min)</div>
+      <div class="tl-body">Define key entities and schema. Justify your DB choice (SQL vs NoSQL). Identify indexes needed. Discuss partitioning strategy if data is large.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-title">Step 5 — Deep dive (10–15 min)</div>
+      <div class="tl-body">Go deep on 1–2 interesting components. Let the interviewer guide but have opinions: "I'd like to discuss the feed generation and caching strategy." Show trade-off awareness.</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-title">Step 6 — Bottlenecks & improvements (3–5 min)</div>
+      <div class="tl-body">What are the single points of failure? What breaks at 10x scale? How would you monitor this? Discuss observability, alerting, and what metrics matter.</div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:1.5rem;max-width:640px;"><strong>Golden rule:</strong> Communicate your thinking out loud. Interviewers care about your reasoning process more than a perfect answer. Say "I'm choosing Cassandra here because our write rate is 50K/sec and we need linear write scalability — the trade-off is eventual consistency which is acceptable for this use case."</div>
+  <div class="two-col" style="margin-top:1.5rem;">
+    <div class="interview-q">
+      <div class="iq-label">Common Mistake</div>
+      <div class="iq-q">Starting to design without clarifying requirements</div>
+      <div class="iq-a">Always spend the first few minutes asking questions. Designing a URL shortener for 1000 users vs 1 billion users requires completely different approaches. A good interviewer will test if you ask the right questions.</div>
+    </div>
+    <div class="interview-q">
+      <div class="iq-label">Common Mistake</div>
+      <div class="iq-q">Over-engineering from the start</div>
+      <div class="iq-a">Start simple. A single server + single DB is a valid starting point. Then evolve it based on bottlenecks. Jumping straight to microservices + Kafka + sharded Cassandra signals poor judgment about complexity trade-offs.</div>
+    </div>
+  </div>
+
+  <!-- Final callout -->
+  <div style="margin-top:2rem;background:linear-gradient(135deg,rgba(108,99,255,0.12),rgba(0,212,170,0.08));border:1px solid rgba(108,99,255,0.2);border-radius:12px;padding:2rem;">
+    <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">You're ready. Now practice.</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.8;max-width:560px;">The best prep is designing systems out loud. Pick a system (Dropbox, Instagram, Google Docs), set a 45-minute timer, and walk through all 6 steps. Record yourself. Review trade-offs. The goal is fluency — these concepts should feel like second nature.</div>
+    <div style="margin-top:1rem;display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="badge badge-accent">Design Dropbox</span>
+      <span class="badge badge-teal">Design Instagram</span>
+      <span class="badge badge-amber">Design Google Maps</span>
+      <span class="badge badge-blue">Design Slack</span>
+      <span class="badge badge-green">Design a Rate Limiter</span>
+      <span class="badge badge-red">Design a Search Engine</span>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer style="padding:2rem 4rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text3);">SYSDESIGN — HLD Mastery</div>
+  <div style="font-size:11px;color:var(--text3);">12 sections · 6 system examples · complete interview framework</div>
+</footer>
+
+</main>
+
+<!-- Back to top -->
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function showTab(id, groupId) {
+  const group = document.getElementById(groupId);
+  group.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const parentSection = group.closest('.section') || document.body;
+  parentSection.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'")) b.classList.add('active');
+  });
+}
+
+window.addEventListener('scroll', () => {
+  const bt = document.getElementById('backTop');
+  bt.classList.toggle('show', window.scrollY > 400);
+  const sections = document.querySelectorAll('section[id]');
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  document.querySelectorAll('.nav-item').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+document.querySelectorAll('.nav-item').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>

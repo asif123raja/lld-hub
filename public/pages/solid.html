@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SOLID Principles — Java & System Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #16161f;
+  --card: #1a1a26;
+  --card2: #1e1e2e;
+  --border: #2a2a3a;
+  --border2: #333348;
+  --text: #e8e8f0;
+  --muted: #7878a0;
+  --muted2: #5a5a7a;
+  --accent: #7c6cff;
+  --accent2: #a594ff;
+  --accent3: #c4b5fd;
+  --s: #4ade80;
+  --o: #fb923c;
+  --l: #60a5fa;
+  --i: #f472b6;
+  --d: #34d399;
+  --code-bg: #0d0d18;
+  --code-border: #252535;
+  --tag-bg: #1e1e35;
+  --hl: rgba(124,108,255,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;font-size:17px;line-height:1.8;overflow-x:hidden}
+
+/* ─── NOISE OVERLAY ─── */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ─── SIDEBAR NAV ─── */
+nav{position:fixed;top:0;left:0;height:100vh;width:240px;background:var(--bg2);border-right:1px solid var(--border);padding:2rem 0;z-index:100;display:flex;flex-direction:column;overflow-y:auto}
+.nav-logo{padding:0 1.5rem 2rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.nav-logo span{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent2)}
+.nav-logo p{font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.05em}
+.nav-section{padding:0 1rem;margin-bottom:.5rem}
+.nav-section-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted2);padding:0 .5rem;margin-bottom:.5rem}
+.nav-link{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;font-family:'Syne',sans-serif;font-size:13px;font-weight:500;color:var(--muted);transition:all .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.nav-link:hover{color:var(--text);background:var(--bg3)}
+.nav-link.active{color:var(--accent2);background:var(--hl)}
+.nav-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-s{background:var(--s)}
+.dot-o{background:var(--o)}
+.dot-l{background:var(--l)}
+.dot-i{background:var(--i)}
+.dot-d{background:var(--d)}
+
+/* ─── MAIN CONTENT ─── */
+main{margin-left:240px;min-height:100vh;position:relative;z-index:1}
+.hero{padding:5rem 4rem 4rem;background:linear-gradient(135deg,var(--bg) 0%,var(--bg2) 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.hero::after{content:'SOLID';position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:180px;font-weight:800;color:rgba(124,108,255,0.04);letter-spacing:-10px;pointer-events:none;line-height:1;white-space:nowrap}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--hl);border:1px solid var(--accent);border-radius:99px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);margin-bottom:1.5rem}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--text);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--accent2)}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:560px;line-height:1.7;font-family:'Lora',serif}
+.solid-pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:2rem}
+.pill{padding:8px 18px;border-radius:99px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;border:1px solid}
+.pill-s{background:rgba(74,222,128,.1);color:#4ade80;border-color:rgba(74,222,128,.3)}
+.pill-o{background:rgba(251,146,60,.1);color:#fb923c;border-color:rgba(251,146,60,.3)}
+.pill-l{background:rgba(96,165,250,.1);color:#60a5fa;border-color:rgba(96,165,250,.3)}
+.pill-i{background:rgba(244,114,182,.1);color:#f472b6;border-color:rgba(244,114,182,.3)}
+.pill-d{background:rgba(52,211,153,.1);color:#34d399;border-color:rgba(52,211,153,.3)}
+
+/* ─── OVERVIEW GRID ─── */
+.overview{padding:3rem 4rem;border-bottom:1px solid var(--border)}
+.overview h2{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted2);margin-bottom:1.5rem}
+.overview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.ov-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1rem;cursor:pointer;transition:all .2s;text-decoration:none;display:block}
+.ov-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.ov-letter{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;line-height:1;margin-bottom:.4rem}
+.ov-name{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.ov-desc{font-family:'Syne',sans-serif;font-size:12px;color:var(--muted2);margin-top:.3rem}
+
+/* ─── SECTIONS ─── */
+.principle{padding:4rem;border-bottom:1px solid var(--border);position:relative}
+.principle::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 2px 2px 0}
+.s-sec::before{background:var(--s)}
+.o-sec::before{background:var(--o)}
+.l-sec::before{background:var(--l)}
+.i-sec::before{background:var(--i)}
+.d-sec::before{background:var(--d)}
+
+.sec-header{display:flex;align-items:flex-start;gap:1.5rem;margin-bottom:2.5rem}
+.sec-letter-wrap{flex-shrink:0;width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid}
+.sec-letter{font-family:'Syne',sans-serif;font-size:36px;font-weight:800}
+.letter-s{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.25);color:var(--s)}
+.letter-o{background:rgba(251,146,60,.1);border-color:rgba(251,146,60,.25);color:var(--o)}
+.letter-l{background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.25);color:var(--l)}
+.letter-i{background:rgba(244,114,182,.1);border-color:rgba(244,114,182,.25);color:var(--i)}
+.letter-d{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.25);color:var(--d)}
+
+.sec-meta h2{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;letter-spacing:-.02em;color:var(--text);margin-bottom:.3rem}
+.sec-meta .full-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+.sec-meta .tagline{font-size:.95rem;color:var(--muted);margin-top:.4rem;font-style:italic}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.8rem}
+.badge{padding:3px 10px;border-radius:6px;font-family:'Syne',sans-serif;font-size:11px;font-weight:600;letter-spacing:.05em}
+.badge-sys{background:rgba(124,108,255,.15);color:var(--accent2)}
+.badge-java{background:rgba(96,165,250,.12);color:#60a5fa}
+.badge-imp{background:rgba(251,146,60,.12);color:#fb923c}
+
+/* ─── CONTENT BLOCKS ─── */
+.content-block{margin-bottom:2rem}
+.block-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted2);margin-bottom:.75rem;display:flex;align-items:center;gap:8px}
+.block-label::after{content:'';flex:1;height:1px;background:var(--border)}
+p{color:var(--text);margin-bottom:1rem}
+.highlight-box{background:var(--card);border:1px solid var(--border);border-left:3px solid;border-radius:0 10px 10px 0;padding:1rem 1.25rem;margin:1rem 0;font-size:.95rem}
+.hl-s{border-left-color:var(--s)}
+.hl-o{border-left-color:var(--o)}
+.hl-l{border-left-color:var(--l)}
+.hl-i{border-left-color:var(--i)}
+.hl-d{border-left-color:var(--d)}
+.highlight-box strong{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:block;margin-bottom:.3rem}
+
+/* ─── CODE BLOCKS ─── */
+.code-wrap{margin:1.5rem 0;border-radius:12px;overflow:hidden;border:1px solid var(--code-border)}
+.code-header{background:var(--bg3);padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--code-border)}
+.code-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.05em}
+.code-lang{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;background:var(--hl);color:var(--accent2);border-radius:4px}
+.code-dots{display:flex;gap:5px}
+.code-dots span{width:10px;height:10px;border-radius:50%}
+.code-dots span:nth-child(1){background:#ff5f57}
+.code-dots span:nth-child(2){background:#febc2e}
+.code-dots span:nth-child(3){background:#28c840}
+pre{background:var(--code-bg);padding:1.25rem 1.5rem;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.7;color:#cdd6f4}
+.kw{color:#cba6f7}
+.cl{color:#89b4fa}
+.fn{color:#89dceb}
+.st{color:#a6e3a1}
+.cm{color:#585b70;font-style:italic}
+.an{color:#f38ba8}
+.nm{color:#fab387}
+.op{color:#89dceb}
+.tx{color:#cdd6f4}
+
+/* ─── GOOD/BAD COMPARISON ─── */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:1.5rem 0}
+.compare-box{border-radius:12px;overflow:hidden;border:1px solid}
+.compare-box.bad{border-color:rgba(248,113,113,.3)}
+.compare-box.good{border-color:rgba(74,222,128,.3)}
+.compare-label{padding:.5rem 1rem;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.compare-box.bad .compare-label{background:rgba(248,113,113,.1);color:#f87171}
+.compare-box.good .compare-label{background:rgba(74,222,128,.1);color:#4ade80}
+.compare-box pre{border-radius:0}
+
+/* ─── SYSTEM DESIGN CALLOUT ─── */
+.sys-callout{background:linear-gradient(135deg,rgba(124,108,255,.08),rgba(124,108,255,.03));border:1px solid rgba(124,108,255,.25);border-radius:14px;padding:1.5rem;margin:1.5rem 0}
+.sys-callout-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:.8rem;display:flex;align-items:center;gap:8px}
+.sys-callout-title::before{content:'⬡';font-size:16px}
+.sys-callout ul{list-style:none;padding:0}
+.sys-callout ul li{padding:.3rem 0;padding-left:1.2rem;position:relative;font-size:.95rem;color:var(--muted)}
+.sys-callout ul li::before{content:'→';position:absolute;left:0;color:var(--accent)}
+
+/* ─── RULE BOX ─── */
+.rule-box{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:1.25rem 1.5rem;margin:1.5rem 0}
+.rule-box h4{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text);margin-bottom:.75rem}
+.rule-box ul{list-style:none;padding:0}
+.rule-box ul li{padding:.25rem 0;padding-left:1.5rem;position:relative;font-size:.9rem;color:var(--muted)}
+.rule-box ul li::before{content:'✓';position:absolute;left:0;color:var(--s);font-weight:700}
+
+/* ─── ANALOGY ─── */
+.analogy{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin:1.5rem 0}
+.analogy-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted2);margin-bottom:.5rem}
+.analogy p{font-style:italic;color:var(--muted);margin:0;font-size:.95rem}
+
+/* ─── INTERVIEW TIPS ─── */
+.interview-tips{background:rgba(251,146,60,.05);border:1px solid rgba(251,146,60,.2);border-radius:12px;padding:1.25rem 1.5rem;margin:1.5rem 0}
+.interview-tips h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fb923c;margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+.interview-tips ul{list-style:none;padding:0}
+.interview-tips ul li{padding:.25rem 0;padding-left:1.5rem;position:relative;font-size:.9rem;color:var(--muted)}
+.interview-tips ul li::before{content:'💡';position:absolute;left:0;font-size:12px}
+
+/* ─── VIOLATIONS ─── */
+.violation{background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.2);border-radius:12px;padding:1.25rem 1.5rem;margin:1.5rem 0}
+.violation h4{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f87171;margin-bottom:.75rem}
+.violation ul{list-style:none;padding:0}
+.violation ul li{padding:.25rem 0;padding-left:1.5rem;position:relative;font-size:.9rem;color:var(--muted)}
+.violation ul li::before{content:'✗';position:absolute;left:0;color:#f87171;font-weight:700}
+
+/* ─── SECTION DIVIDER ─── */
+.sec-divider{padding:1.5rem 4rem;border-bottom:1px solid var(--border);background:var(--bg2)}
+.sec-divider h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.sec-divider p{font-size:.9rem;color:var(--muted);margin-top:.25rem;font-family:'Syne',sans-serif}
+
+/* ─── SUMMARY TABLE ─── */
+.summary-sec{padding:4rem}
+table{width:100%;border-collapse:collapse;font-family:'Syne',sans-serif;font-size:13px}
+thead th{padding:.75rem 1rem;text-align:left;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:var(--bg2)}
+tbody td{padding:.9rem 1rem;color:var(--muted);vertical-align:top}
+tbody td:first-child{font-weight:700;color:var(--text)}
+.td-letter{font-family:'Syne',sans-serif;font-size:20px;font-weight:800}
+
+/* ─── QUICK REF ─── */
+.quick-ref{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;margin:2rem 0}
+.quick-ref h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:1.25rem}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.qr-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem}
+.qr-q{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted2);margin-bottom:.3rem;letter-spacing:.05em}
+.qr-a{font-family:'Syne',sans-serif;font-size:13px;color:var(--text)}
+
+/* ─── FOOTER ─── */
+footer{padding:2rem 4rem;border-top:1px solid var(--border);text-align:center}
+footer p{font-family:'Syne',sans-serif;font-size:12px;color:var(--muted2)}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  nav{display:none}
+  main{margin-left:0}
+  .hero,.principle,.overview,.summary-sec{padding:2.5rem 1.5rem}
+  .overview-grid{grid-template-columns:repeat(3,1fr)}
+  .compare{grid-template-columns:1fr}
+  .hero::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<nav>
+  <div class="nav-logo">
+    <span>SOLID</span>
+    <p>Java &amp; System Design</p>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-link" href="#intro"><span class="nav-dot" style="background:var(--accent)"></span>Introduction</a>
+    <a class="nav-link" href="#overview"><span class="nav-dot" style="background:var(--accent)"></span>Quick Overview</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Principles</div>
+    <a class="nav-link" href="#srp"><span class="nav-dot dot-s"></span>S — Single Responsibility</a>
+    <a class="nav-link" href="#ocp"><span class="nav-dot dot-o"></span>O — Open/Closed</a>
+    <a class="nav-link" href="#lsp"><span class="nav-dot dot-l"></span>L — Liskov Substitution</a>
+    <a class="nav-link" href="#isp"><span class="nav-dot dot-i"></span>I — Interface Segregation</a>
+    <a class="nav-link" href="#dip"><span class="nav-dot dot-d"></span>D — Dependency Inversion</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Reference</div>
+    <a class="nav-link" href="#summary">Summary Table</a>
+    <a class="nav-link" href="#interview">Interview Tips</a>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<main>
+
+<!-- HERO -->
+<section class="hero" id="intro">
+  <div class="hero-tag">Complete Tutorial</div>
+  <h1>Master <em>SOLID</em><br/>Principles</h1>
+  <p class="hero-sub">A deep-dive into the five foundational design principles — with Java code examples, system design applications, violation patterns, and interview strategies.</p>
+  <div class="solid-pills">
+    <span class="pill pill-s">S — Single Responsibility</span>
+    <span class="pill pill-o">O — Open / Closed</span>
+    <span class="pill pill-l">L — Liskov Substitution</span>
+    <span class="pill pill-i">I — Interface Segregation</span>
+    <span class="pill pill-d">D — Dependency Inversion</span>
+  </div>
+</section>
+
+<!-- WHAT IS SOLID -->
+<section class="sec-divider">
+  <h3>What is SOLID?</h3>
+  <p>Five principles introduced by Robert C. Martin (Uncle Bob) to make software more maintainable, scalable, and testable</p>
+</section>
+<section style="padding:2rem 4rem;border-bottom:1px solid var(--border)">
+  <p>SOLID is an acronym for five object-oriented design principles that, when applied together, produce code that is easy to maintain, extend, and understand. These principles are not rules that must be blindly followed — they are guidelines that reduce coupling, improve cohesion, and make your system resilient to change.</p>
+  <p>In system design interviews at MAANG companies, SOLID often comes up implicitly — the interviewer expects you to naturally produce SOLID-compliant designs without being told. Understanding these principles deeply lets you justify every design decision you make.</p>
+  <div class="sys-callout">
+    <div class="sys-callout-title">Why SOLID Matters in System Design</div>
+    <ul>
+      <li>Reduces the blast radius of changes — a change in one module doesn't cascade everywhere</li>
+      <li>Enables parallel development — teams can work on different modules without conflicts</li>
+      <li>Makes systems testable — loosely coupled components can be unit tested in isolation</li>
+      <li>Enables scaling — you can swap implementations (DB, cache, messaging) without touching business logic</li>
+      <li>Foundation for clean architecture, microservices, and domain-driven design</li>
+    </ul>
+  </div>
+</section>
+
+<!-- OVERVIEW GRID -->
+<section class="overview" id="overview">
+  <h2>All Five Principles at a Glance</h2>
+  <div class="overview-grid">
+    <a class="ov-card" href="#srp">
+      <div class="ov-letter" style="color:var(--s)">S</div>
+      <div class="ov-name">Single Responsibility</div>
+      <div class="ov-desc">One class, one reason to change</div>
+    </a>
+    <a class="ov-card" href="#ocp">
+      <div class="ov-letter" style="color:var(--o)">O</div>
+      <div class="ov-name">Open / Closed</div>
+      <div class="ov-desc">Open for extension, closed for modification</div>
+    </a>
+    <a class="ov-card" href="#lsp">
+      <div class="ov-letter" style="color:var(--l)">L</div>
+      <div class="ov-name">Liskov Substitution</div>
+      <div class="ov-desc">Subclass must be substitutable for base</div>
+    </a>
+    <a class="ov-card" href="#isp">
+      <div class="ov-letter" style="color:var(--i)">I</div>
+      <div class="ov-name">Interface Segregation</div>
+      <div class="ov-desc">Many specific interfaces over one fat one</div>
+    </a>
+    <a class="ov-card" href="#dip">
+      <div class="ov-letter" style="color:var(--d)">D</div>
+      <div class="ov-name">Dependency Inversion</div>
+      <div class="ov-desc">Depend on abstractions, not concretions</div>
+    </a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- S — SINGLE RESPONSIBILITY -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="principle s-sec" id="srp">
+  <div class="sec-header">
+    <div class="sec-letter-wrap letter-s"><div class="sec-letter">S</div></div>
+    <div class="sec-meta">
+      <div class="full-name">Single Responsibility Principle</div>
+      <h2>One Class, One Job</h2>
+      <div class="tagline">"A class should have only one reason to change."</div>
+      <div class="badge-row">
+        <span class="badge badge-java">Java</span>
+        <span class="badge badge-sys">System Design</span>
+        <span class="badge badge-imp">High Priority</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Core Concept</div>
+    <p>Every class, module, or function should be responsible for exactly one part of the functionality of the software. If a class has more than one reason to change, it has more than one responsibility and should be split.</p>
+    <p>The key word is <strong>"reason to change"</strong> — not "one method" or "one feature." A class can have many methods, but all methods should be related to a single, cohesive responsibility.</p>
+
+    <div class="highlight-box hl-s">
+      <strong>The Rule</strong>
+      A class should have only one reason to change — meaning only one stakeholder or actor should be able to trigger a change in that class.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Violation — Before SRP</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">OrderManager.java — Violates SRP (doing too many things)</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ❌ BAD: This class does 4 different things</span>
+<span class="cm">// Reason 1: Business logic can change it</span>
+<span class="cm">// Reason 2: DB team can change it</span>
+<span class="cm">// Reason 3: Notification team can change it</span>
+<span class="cm">// Reason 4: Reporting team can change it</span>
+
+<span class="kw">public class</span> <span class="cl">OrderManager</span> {
+
+    <span class="kw">public void</span> <span class="fn">placeOrder</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Business logic</span>
+        order.setStatus(<span class="st">"PLACED"</span>);
+        order.setTimestamp(<span class="cl">System</span>.currentTimeMillis());
+    }
+
+    <span class="kw">public void</span> <span class="fn">saveOrder</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Database logic — should NOT be here</span>
+        <span class="cl">String</span> sql = <span class="st">"INSERT INTO orders VALUES (?)"</span>;
+        <span class="cm">// ... DB connection, PreparedStatement, etc.</span>
+    }
+
+    <span class="kw">public void</span> <span class="fn">sendConfirmationEmail</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Email logic — should NOT be here</span>
+        <span class="cl">String</span> to = order.getUserEmail();
+        <span class="cm">// ... SMTP logic ...</span>
+    }
+
+    <span class="kw">public void</span> <span class="fn">generateInvoice</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// PDF/Reporting logic — should NOT be here</span>
+        <span class="cm">// ... generate PDF ...</span>
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Fixed — After Applying SRP</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Refactored into 4 focused classes</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ✅ GOOD: Each class has one reason to change</span>
+
+<span class="cm">// 1. Business logic only</span>
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+    <span class="kw">private final</span> <span class="cl">OrderRepository</span> repo;
+    <span class="kw">private final</span> <span class="cl">NotificationService</span> notifier;
+    <span class="kw">private final</span> <span class="cl">InvoiceService</span> invoicer;
+
+    <span class="kw">public void</span> <span class="fn">placeOrder</span>(<span class="cl">Order</span> order) {
+        order.setStatus(<span class="st">"PLACED"</span>);
+        order.setTimestamp(<span class="cl">System</span>.currentTimeMillis());
+        repo.<span class="fn">save</span>(order);
+        notifier.<span class="fn">sendConfirmation</span>(order);
+        invoicer.<span class="fn">generate</span>(order);
+    }
+}
+
+<span class="cm">// 2. DB persistence only</span>
+<span class="kw">public class</span> <span class="cl">OrderRepository</span> {
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Only DB logic lives here</span>
+    }
+}
+
+<span class="cm">// 3. Notifications only</span>
+<span class="kw">public class</span> <span class="cl">NotificationService</span> {
+    <span class="kw">public void</span> <span class="fn">sendConfirmation</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Only email/SMS logic lives here</span>
+    }
+}
+
+<span class="cm">// 4. Invoice generation only</span>
+<span class="kw">public class</span> <span class="cl">InvoiceService</span> {
+    <span class="kw">public void</span> <span class="fn">generate</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Only PDF/report generation lives here</span>
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-label">Real World Analogy</div>
+    <p>A chef in a restaurant cooks food — that's their one responsibility. They don't take orders, clean tables, or handle billing. Each role has exactly one job. If the menu changes, only the chef is affected. If payment systems change, only the cashier is affected.</p>
+  </div>
+
+  <div class="sys-callout">
+    <div class="sys-callout-title">System Design Application</div>
+    <ul>
+      <li><strong>Microservices:</strong> Each service owns exactly one business domain — OrderService, PaymentService, NotificationService are separate deployable units</li>
+      <li><strong>Database design:</strong> Separate read and write models (CQRS) — query responsibility vs command responsibility</li>
+      <li><strong>API Gateway:</strong> Handles routing, auth, rate limiting — each concern in a separate middleware layer</li>
+      <li><strong>Kafka topics:</strong> Each topic has one type of event — don't mix order events and payment events in one topic</li>
+      <li><strong>Lambda functions:</strong> Each function does one thing — resize image, send email, process payment separately</li>
+    </ul>
+  </div>
+
+  <div class="violation">
+    <h4>Common SRP Violations to Watch For</h4>
+    <ul>
+      <li>A "Manager" or "Handler" class that coordinates everything</li>
+      <li>A class with methods for both reading from DB and rendering HTML</li>
+      <li>God classes — one massive class that knows about everything</li>
+      <li>Utility classes with unrelated static methods crammed together</li>
+      <li>A service class doing validation + business logic + persistence</li>
+    </ul>
+  </div>
+
+  <div class="interview-tips">
+    <h4>Interview Tips</h4>
+    <ul>
+      <li>When asked to design a class, always separate concerns: service layer → repository layer → presentation layer</li>
+      <li>If you find yourself using "and" to describe a class's purpose — it violates SRP</li>
+      <li>SRP is the foundation — violating it usually causes all other SOLID principles to break too</li>
+      <li>In Amazon interviews, SRP maps to their "Ownership" leadership principle — one team owns one service</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- O — OPEN/CLOSED PRINCIPLE -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="principle o-sec" id="ocp">
+  <div class="sec-header">
+    <div class="sec-letter-wrap letter-o"><div class="sec-letter">O</div></div>
+    <div class="sec-meta">
+      <div class="full-name">Open / Closed Principle</div>
+      <h2>Extend, Don't Modify</h2>
+      <div class="tagline">"Software entities should be open for extension but closed for modification."</div>
+      <div class="badge-row">
+        <span class="badge badge-java">Java</span>
+        <span class="badge badge-sys">System Design</span>
+        <span class="badge badge-imp">High Priority</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Core Concept</div>
+    <p>Once you write and test a class, you should be able to add new behavior to the system by adding new code — not by changing existing code. The existing class is "closed" for modification (to avoid breaking existing functionality), but "open" for extension (so new behavior can be added).</p>
+    <p>This is primarily achieved using <strong>abstraction</strong> (interfaces/abstract classes) combined with <strong>polymorphism</strong>.</p>
+
+    <div class="highlight-box hl-o">
+      <strong>The Rule</strong>
+      Never modify a tested, working class to add new behavior. Add new classes instead.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Violation — Before OCP</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">DiscountCalculator.java — Violates OCP (modify every time)</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ❌ BAD: Adding a new discount type means modifying this class</span>
+<span class="cm">// Every addition risks breaking existing discount logic</span>
+<span class="kw">public class</span> <span class="cl">DiscountCalculator</span> {
+
+    <span class="kw">public double</span> <span class="fn">calculate</span>(<span class="cl">String</span> customerType, <span class="kw">double</span> price) {
+        <span class="kw">if</span> (customerType.equals(<span class="st">"REGULAR"</span>)) {
+            <span class="kw">return</span> price * <span class="nm">0.10</span>;  <span class="cm">// 10% off</span>
+        } <span class="kw">else if</span> (customerType.equals(<span class="st">"PREMIUM"</span>)) {
+            <span class="kw">return</span> price * <span class="nm">0.20</span>;  <span class="cm">// 20% off</span>
+        } <span class="kw">else if</span> (customerType.equals(<span class="st">"VIP"</span>)) {
+            <span class="kw">return</span> price * <span class="nm">0.35</span>;  <span class="cm">// 35% off</span>
+        }
+        <span class="cm">// ❌ To add STUDENT discount, you MUST modify this file</span>
+        <span class="cm">// What if this file has 50 conditions already?</span>
+        <span class="kw">return</span> <span class="nm">0</span>;
+    }
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Fixed — After Applying OCP</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Strategy + Interface approach — add new types without modifying existing code</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ✅ GOOD: Adding new discount = adding a new class. Zero modification.</span>
+
+<span class="cm">// Abstract contract — closed for modification</span>
+<span class="kw">public interface</span> <span class="cl">DiscountStrategy</span> {
+    <span class="kw">double</span> <span class="fn">apply</span>(<span class="kw">double</span> price);
+}
+
+<span class="cm">// Concrete strategies — each in its own class</span>
+<span class="kw">public class</span> <span class="cl">RegularDiscount</span> <span class="kw">implements</span> <span class="cl">DiscountStrategy</span> {
+    <span class="kw">public double</span> <span class="fn">apply</span>(<span class="kw">double</span> price) { <span class="kw">return</span> price * <span class="nm">0.10</span>; }
+}
+
+<span class="kw">public class</span> <span class="cl">PremiumDiscount</span> <span class="kw">implements</span> <span class="cl">DiscountStrategy</span> {
+    <span class="kw">public double</span> <span class="fn">apply</span>(<span class="kw">double</span> price) { <span class="kw">return</span> price * <span class="nm">0.20</span>; }
+}
+
+<span class="kw">public class</span> <span class="cl">VIPDiscount</span> <span class="kw">implements</span> <span class="cl">DiscountStrategy</span> {
+    <span class="kw">public double</span> <span class="fn">apply</span>(<span class="kw">double</span> price) { <span class="kw">return</span> price * <span class="nm">0.35</span>; }
+}
+
+<span class="cm">// ✅ New type added — zero changes to existing code!</span>
+<span class="kw">public class</span> <span class="cl">StudentDiscount</span> <span class="kw">implements</span> <span class="cl">DiscountStrategy</span> {
+    <span class="kw">public double</span> <span class="fn">apply</span>(<span class="kw">double</span> price) { <span class="kw">return</span> price * <span class="nm">0.15</span>; }
+}
+
+<span class="cm">// Calculator is now closed for modification</span>
+<span class="kw">public class</span> <span class="cl">DiscountCalculator</span> {
+    <span class="kw">public double</span> <span class="fn">calculate</span>(<span class="cl">DiscountStrategy</span> strategy, <span class="kw">double</span> price) {
+        <span class="kw">return</span> strategy.<span class="fn">apply</span>(price);
+    }
+}
+
+<span class="cm">// Usage</span>
+<span class="cl">DiscountCalculator</span> calc = <span class="kw">new</span> <span class="cl">DiscountCalculator</span>();
+<span class="kw">double</span> savings = calc.<span class="fn">calculate</span>(<span class="kw">new</span> <span class="cl">StudentDiscount</span>(), <span class="nm">1000.0</span>);</pre>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-label">Real World Analogy</div>
+    <p>A power strip is open for extension — you can plug in new devices anytime. But the power strip itself (the existing electrical standard) doesn't get modified every time you add a new device. You extend its usage by adding new plugs, not by rewiring the strip itself.</p>
+  </div>
+
+  <div class="sys-callout">
+    <div class="sys-callout-title">System Design Application</div>
+    <ul>
+      <li><strong>Payment gateways:</strong> Add Stripe, Razorpay, PayPal by implementing a PaymentProvider interface — no changes to checkout logic</li>
+      <li><strong>Notification systems:</strong> Add WhatsApp channel by implementing NotificationChannel — email/SMS senders untouched</li>
+      <li><strong>Storage backends:</strong> Add S3 support by implementing StorageAdapter — existing local/GCS code unchanged</li>
+      <li><strong>Feature flags:</strong> New features behind flags are added as extensions — existing behavior closed for modification</li>
+      <li><strong>Plugin architectures:</strong> IDEs like IntelliJ, systems like Kafka — extensible through plugins without modifying the core</li>
+    </ul>
+  </div>
+
+  <div class="rule-box">
+    <h4>How to Achieve OCP in Java</h4>
+    <ul>
+      <li>Use interfaces and abstract classes to define behavior contracts</li>
+      <li>Use Strategy pattern for interchangeable algorithms</li>
+      <li>Use Template Method for fixed algorithm skeletons with varying steps</li>
+      <li>Use Factory/Abstract Factory to decouple creation from usage</li>
+      <li>Use Decorator to add behavior without modifying existing classes</li>
+    </ul>
+  </div>
+
+  <div class="interview-tips">
+    <h4>Interview Tips</h4>
+    <ul>
+      <li>Whenever an interviewer says "now add support for X" — OCP is being tested. Show you add a new class, not modify existing ones</li>
+      <li>If-else chains with type checks are the biggest red flag for OCP violations</li>
+      <li>OCP is what makes plugin architectures, microservices, and feature toggles possible</li>
+      <li>Java's Collections.sort() uses OCP — it accepts a Comparator, so you can sort any way without changing Collections</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- L — LISKOV SUBSTITUTION PRINCIPLE -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="principle l-sec" id="lsp">
+  <div class="sec-header">
+    <div class="sec-letter-wrap letter-l"><div class="sec-letter">L</div></div>
+    <div class="sec-meta">
+      <div class="full-name">Liskov Substitution Principle</div>
+      <h2>Subtypes Must Honour Contracts</h2>
+      <div class="tagline">"Objects of a subclass must be replaceable with objects of the parent class without breaking the program."</div>
+      <div class="badge-row">
+        <span class="badge badge-java">Java</span>
+        <span class="badge badge-sys">System Design</span>
+        <span class="badge badge-imp">Medium Priority</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Core Concept</div>
+    <p>Named after Barbara Liskov (1987), this principle says: if class B is a subclass of class A, then anywhere in your code that expects an A, you should be able to use a B without the program misbehaving. The subclass must honour the behavioural contract of the parent class.</p>
+    <p>LSP is violated when a subclass overrides a method in a way that produces unexpected results, throws exceptions that the parent didn't throw, or weakens post-conditions.</p>
+
+    <div class="highlight-box hl-l">
+      <strong>The Rule</strong>
+      A subclass should extend the behaviour of the parent, not replace or restrict it. If you're overriding a method to throw an exception or do nothing, that's an LSP violation.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Classic Violation — The Rectangle-Square Problem</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Square extends Rectangle — breaks LSP</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ❌ Classic LSP violation: Square IS-A Rectangle mathematically,</span>
+<span class="cm">// but NOT behaviourally in OOP</span>
+
+<span class="kw">public class</span> <span class="cl">Rectangle</span> {
+    <span class="kw">protected int</span> width, height;
+    <span class="kw">public void</span> <span class="fn">setWidth</span>(<span class="kw">int</span> w)  { <span class="kw">this</span>.width  = w; }
+    <span class="kw">public void</span> <span class="fn">setHeight</span>(<span class="kw">int</span> h) { <span class="kw">this</span>.height = h; }
+    <span class="kw">public int</span>  <span class="fn">area</span>() { <span class="kw">return</span> width * height; }
+}
+
+<span class="kw">public class</span> <span class="cl">Square</span> <span class="kw">extends</span> <span class="cl">Rectangle</span> {
+    <span class="an">@Override</span>
+    <span class="kw">public void</span> <span class="fn">setWidth</span>(<span class="kw">int</span> w) {
+        <span class="kw">this</span>.width  = w;
+        <span class="kw">this</span>.height = w; <span class="cm">// forces square constraint</span>
+    }
+    <span class="an">@Override</span>
+    <span class="kw">public void</span> <span class="fn">setHeight</span>(<span class="kw">int</span> h) {
+        <span class="kw">this</span>.width  = h;
+        <span class="kw">this</span>.height = h; <span class="cm">// forces square constraint</span>
+    }
+}
+
+<span class="cm">// This function works with Rectangle...</span>
+<span class="kw">public void</span> <span class="fn">resize</span>(<span class="cl">Rectangle</span> r) {
+    r.<span class="fn">setWidth</span>(<span class="nm">5</span>);
+    r.<span class="fn">setHeight</span>(<span class="nm">10</span>);
+    <span class="cm">// Expected area: 50. But if r is a Square, area = 100 ❌</span>
+    <span class="cl">System</span>.out.<span class="fn">println</span>(r.<span class="fn">area</span>()); <span class="cm">// BREAKS with Square!</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Fixed — Proper Abstraction</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Use a common abstraction instead of inheritance</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ✅ GOOD: Use an interface as the common abstraction</span>
+<span class="kw">public interface</span> <span class="cl">Shape</span> {
+    <span class="kw">int</span> <span class="fn">area</span>();
+}
+
+<span class="kw">public class</span> <span class="cl">Rectangle</span> <span class="kw">implements</span> <span class="cl">Shape</span> {
+    <span class="kw">private int</span> width, height;
+    <span class="kw">public</span> <span class="cl">Rectangle</span>(<span class="kw">int</span> w, <span class="kw">int</span> h) { width = w; height = h; }
+    <span class="kw">public int</span> <span class="fn">area</span>() { <span class="kw">return</span> width * height; }
+}
+
+<span class="kw">public class</span> <span class="cl">Square</span> <span class="kw">implements</span> <span class="cl">Shape</span> {
+    <span class="kw">private int</span> side;
+    <span class="kw">public</span> <span class="cl">Square</span>(<span class="kw">int</span> s) { side = s; }
+    <span class="kw">public int</span> <span class="fn">area</span>() { <span class="kw">return</span> side * side; }
+}
+
+<span class="cm">// ✅ Now works correctly for any Shape</span>
+<span class="kw">public void</span> <span class="fn">printArea</span>(<span class="cl">Shape</span> s) {
+    <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Area: "</span> + s.<span class="fn">area</span>()); <span class="cm">// Always correct</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Real Java Example — UnsupportedOperationException Violation</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">ReadOnlyList violating LSP</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ❌ LSP violation — subclass throws where parent doesn't</span>
+<span class="kw">public class</span> <span class="cl">ReadOnlyList</span>&lt;<span class="cl">T</span>&gt; <span class="kw">extends</span> <span class="cl">ArrayList</span>&lt;<span class="cl">T</span>&gt; {
+    <span class="an">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">add</span>(<span class="cl">T</span> element) {
+        <span class="kw">throw new</span> <span class="cl">UnsupportedOperationException</span>(<span class="st">"Read only!"</span>);
+        <span class="cm">// ❌ Caller expecting a List can call add() safely,</span>
+        <span class="cm">// but this BLOWS UP at runtime — LSP broken</span>
+    }
+}
+
+<span class="cm">// ✅ FIX: Don't extend ArrayList. Wrap it with composition.</span>
+<span class="kw">public class</span> <span class="cl">ReadOnlyList</span>&lt;<span class="cl">T</span>&gt; {
+    <span class="kw">private final</span> <span class="cl">List</span>&lt;<span class="cl">T</span>&gt; inner;
+    <span class="kw">public</span> <span class="cl">ReadOnlyList</span>(<span class="cl">List</span>&lt;<span class="cl">T</span>&gt; list) { inner = list; }
+    <span class="kw">public</span> <span class="cl">T</span> <span class="fn">get</span>(<span class="kw">int</span> i)   { <span class="kw">return</span> inner.<span class="fn">get</span>(i); }
+    <span class="kw">public int</span> <span class="fn">size</span>()      { <span class="kw">return</span> inner.<span class="fn">size</span>(); }
+    <span class="cm">// No add() — no temptation, no violation</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-label">Real World Analogy</div>
+    <p>A bird can fly. An Ostrich is a bird. But if your code calls bird.fly() and you pass an Ostrich, it crashes — because Ostriches can't fly. The Ostrich CANNOT substitute for a generic Bird in flight-related contexts. Fix: have FlyingBird and NonFlyingBird as separate types.</p>
+  </div>
+
+  <div class="sys-callout">
+    <div class="sys-callout-title">System Design Application</div>
+    <ul>
+      <li><strong>Storage abstraction:</strong> S3, GCS, Azure Blob all implement a StorageProvider — switching between them must produce identical observable behaviour</li>
+      <li><strong>Cache abstraction:</strong> Redis, Memcached, InMemory all implement CacheProvider — code using it must not need to know which is running</li>
+      <li><strong>Database drivers:</strong> JDBC ensures MySQL, PostgreSQL, Oracle are substitutable — same code works with any compliant driver</li>
+      <li><strong>Message brokers:</strong> Kafka, RabbitMQ, SQS implementing a MessageQueue interface must be substitutable without code changes</li>
+    </ul>
+  </div>
+
+  <div class="violation">
+    <h4>LSP Violation Signals</h4>
+    <ul>
+      <li>Subclass overrides a method to throw UnsupportedOperationException</li>
+      <li>Subclass overrides a method to do nothing (empty body)</li>
+      <li>Code has instanceof checks — "if it's a Square, do this differently"</li>
+      <li>Subclass weakens pre-conditions or strengthens post-conditions</li>
+      <li>"IS-A" relationship holds geometrically/logically but not behaviourally</li>
+    </ul>
+  </div>
+
+  <div class="interview-tips">
+    <h4>Interview Tips</h4>
+    <ul>
+      <li>Ask yourself: "Can I use a subclass object wherever a parent object is expected?" — if not, LSP is broken</li>
+      <li>Prefer composition over inheritance when the IS-A relationship is shaky</li>
+      <li>LSP connects directly to the Liskov rectangle example — be ready to walk through it</li>
+      <li>Java's java.util.Stack violates LSP by extending Vector — a famous real-world violation to mention</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- I — INTERFACE SEGREGATION PRINCIPLE -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="principle i-sec" id="isp">
+  <div class="sec-header">
+    <div class="sec-letter-wrap letter-i"><div class="sec-letter">I</div></div>
+    <div class="sec-meta">
+      <div class="full-name">Interface Segregation Principle</div>
+      <h2>No Fat Interfaces</h2>
+      <div class="tagline">"Clients should not be forced to depend on interfaces they do not use."</div>
+      <div class="badge-row">
+        <span class="badge badge-java">Java</span>
+        <span class="badge badge-sys">System Design</span>
+        <span class="badge badge-imp">Medium Priority</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Core Concept</div>
+    <p>A class should not be forced to implement methods it doesn't need. Instead of one large interface, create several smaller, more specific interfaces so clients only implement what they actually use.</p>
+    <p>ISP is about keeping interfaces lean, focused, and role-specific. It's the interface-level counterpart to the Single Responsibility Principle.</p>
+
+    <div class="highlight-box hl-i">
+      <strong>The Rule</strong>
+      Split large interfaces into smaller, cohesive role-interfaces. A class implements only the roles that apply to it.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Violation — Fat Interface</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Worker.java — Violates ISP (forces irrelevant implementations)</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ❌ BAD: One fat interface forces all implementors to handle everything</span>
+<span class="kw">public interface</span> <span class="cl">Worker</span> {
+    <span class="kw">void</span> <span class="fn">work</span>();
+    <span class="kw">void</span> <span class="fn">eat</span>();
+    <span class="kw">void</span> <span class="fn">sleep</span>();
+    <span class="kw">void</span> <span class="fn">attendMeeting</span>();
+    <span class="kw">void</span> <span class="fn">writeCode</span>();
+    <span class="kw">void</span> <span class="fn">designUI</span>();
+    <span class="kw">void</span> <span class="fn">testSoftware</span>();
+}
+
+<span class="cm">// ❌ A Robot worker is forced to implement eat() and sleep()</span>
+<span class="cm">// which makes absolutely no sense for a robot</span>
+<span class="kw">public class</span> <span class="cl">RobotWorker</span> <span class="kw">implements</span> <span class="cl">Worker</span> {
+    <span class="kw">public void</span> <span class="fn">work</span>() { <span class="cm">/* ok */</span> }
+    <span class="kw">public void</span> <span class="fn">eat</span>()  { <span class="kw">throw new</span> <span class="cl">UnsupportedOperationException</span>(); } <span class="cm">// ❌ forced</span>
+    <span class="kw">public void</span> <span class="fn">sleep</span>(){ <span class="kw">throw new</span> <span class="cl">UnsupportedOperationException</span>(); } <span class="cm">// ❌ forced</span>
+    <span class="cm">// ... more forced implementations ...</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Fixed — Segregated Interfaces</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Split into role-specific interfaces</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ✅ GOOD: Role-specific interfaces — implement only what applies</span>
+
+<span class="kw">public interface</span> <span class="cl">Workable</span>      { <span class="kw">void</span> <span class="fn">work</span>(); }
+<span class="kw">public interface</span> <span class="cl">Eatable</span>       { <span class="kw">void</span> <span class="fn">eat</span>(); }
+<span class="kw">public interface</span> <span class="cl">Sleepable</span>     { <span class="kw">void</span> <span class="fn">sleep</span>(); }
+<span class="kw">public interface</span> <span class="cl">MeetingGoer</span>   { <span class="kw">void</span> <span class="fn">attendMeeting</span>(); }
+
+<span class="cm">// Human worker implements all biological roles + work</span>
+<span class="kw">public class</span> <span class="cl">HumanWorker</span> <span class="kw">implements</span> <span class="cl">Workable</span>, <span class="cl">Eatable</span>, <span class="cl">Sleepable</span>, <span class="cl">MeetingGoer</span> {
+    <span class="kw">public void</span> <span class="fn">work</span>()          { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Human working"</span>); }
+    <span class="kw">public void</span> <span class="fn">eat</span>()           { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Human eating"</span>); }
+    <span class="kw">public void</span> <span class="fn">sleep</span>()         { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Human sleeping"</span>); }
+    <span class="kw">public void</span> <span class="fn">attendMeeting</span>() { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"In meeting"</span>); }
+}
+
+<span class="cm">// Robot only implements what it can actually do</span>
+<span class="kw">public class</span> <span class="cl">RobotWorker</span> <span class="kw">implements</span> <span class="cl">Workable</span> {
+    <span class="kw">public void</span> <span class="fn">work</span>() { <span class="cl">System</span>.out.<span class="fn">println</span>(<span class="st">"Robot working 24/7"</span>); }
+    <span class="cm">// No eat(), no sleep() — no forced irrelevant methods!</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Real Java Example — Printer System</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Multi-function printer vs basic printer</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// Segregated printer interfaces</span>
+<span class="kw">public interface</span> <span class="cl">Printable</span>  { <span class="kw">void</span> <span class="fn">print</span>(<span class="cl">Document</span> d); }
+<span class="kw">public interface</span> <span class="cl">Scannable</span>  { <span class="kw">void</span> <span class="fn">scan</span>(<span class="cl">Document</span> d); }
+<span class="kw">public interface</span> <span class="cl">Faxable</span>    { <span class="kw">void</span> <span class="fn">fax</span>(<span class="cl">Document</span> d); }
+<span class="kw">public interface</span> <span class="cl">Copyable</span>   { <span class="kw">void</span> <span class="fn">copy</span>(<span class="cl">Document</span> d); }
+
+<span class="cm">// ✅ Multi-function printer implements everything</span>
+<span class="kw">public class</span> <span class="cl">OfficePrinter</span> <span class="kw">implements</span> <span class="cl">Printable</span>, <span class="cl">Scannable</span>, <span class="cl">Faxable</span>, <span class="cl">Copyable</span> {
+    <span class="kw">public void</span> <span class="fn">print</span>(<span class="cl">Document</span> d) { <span class="cm">/* ... */</span> }
+    <span class="kw">public void</span> <span class="fn">scan</span>(<span class="cl">Document</span> d)  { <span class="cm">/* ... */</span> }
+    <span class="kw">public void</span> <span class="fn">fax</span>(<span class="cl">Document</span> d)   { <span class="cm">/* ... */</span> }
+    <span class="kw">public void</span> <span class="fn">copy</span>(<span class="cl">Document</span> d)  { <span class="cm">/* ... */</span> }
+}
+
+<span class="cm">// ✅ Basic home printer only prints — nothing forced</span>
+<span class="kw">public class</span> <span class="cl">HomePrinter</span> <span class="kw">implements</span> <span class="cl">Printable</span> {
+    <span class="kw">public void</span> <span class="fn">print</span>(<span class="cl">Document</span> d) { <span class="cm">/* ... */</span> }
+}</pre>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-label">Real World Analogy</div>
+    <p>You don't give a security guard the same access card as the CEO just because both are employees. Each person gets only the keys they need. A janitor gets building access but not server room access. Role-specific access = Interface Segregation.</p>
+  </div>
+
+  <div class="sys-callout">
+    <div class="sys-callout-title">System Design Application</div>
+    <ul>
+      <li><strong>REST API design:</strong> Read-only consumers get a ReadRepository interface; write consumers get WriteRepository — don't expose write methods to read-only services</li>
+      <li><strong>Microservices contracts:</strong> Each service exposes only the interface that its consumers need — no leaking internal methods</li>
+      <li><strong>Repository pattern:</strong> Separate ReadRepository and WriteRepository interfaces for CQRS</li>
+      <li><strong>Event sourcing:</strong> EventStore, EventReader, EventWriter as separate interfaces consumed by different components</li>
+    </ul>
+  </div>
+
+  <div class="interview-tips">
+    <h4>Interview Tips</h4>
+    <ul>
+      <li>ISP and SRP are closely related — both are about keeping things focused and cohesive</li>
+      <li>When designing system interfaces, think "what does this consumer actually need?" — expose only that</li>
+      <li>Java's own java.util.List vs java.util.RandomAccess is ISP in action in the standard library</li>
+      <li>In Spring Boot, Repository interfaces segregated by operation type is a common real-world application</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- D — DEPENDENCY INVERSION PRINCIPLE -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="principle d-sec" id="dip">
+  <div class="sec-header">
+    <div class="sec-letter-wrap letter-d"><div class="sec-letter">D</div></div>
+    <div class="sec-meta">
+      <div class="full-name">Dependency Inversion Principle</div>
+      <h2>Depend on Abstractions</h2>
+      <div class="tagline">"High-level modules should not depend on low-level modules. Both should depend on abstractions."</div>
+      <div class="badge-row">
+        <span class="badge badge-java">Java</span>
+        <span class="badge badge-sys">System Design</span>
+        <span class="badge badge-imp">High Priority</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Core Concept</div>
+    <p>DIP has two parts:</p>
+    <p><strong>1.</strong> High-level modules (business logic) should not depend on low-level modules (infrastructure). Both should depend on abstractions (interfaces).</p>
+    <p><strong>2.</strong> Abstractions should not depend on details. Details (concrete implementations) should depend on abstractions.</p>
+    <p>This is the principle behind <strong>Dependency Injection (DI)</strong> — instead of a class creating its own dependencies, dependencies are injected from outside through interfaces.</p>
+
+    <div class="highlight-box hl-d">
+      <strong>The Rule</strong>
+      Never instantiate a concrete class inside another class. Depend on its interface. Let a framework, factory, or caller inject the concrete implementation.
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Violation — Tight Coupling</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">OrderService.java — violates DIP (directly depends on concrete MySQL class)</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ❌ BAD: OrderService directly depends on MySQLDatabase</span>
+<span class="cm">// If we switch to PostgreSQL, we must modify OrderService</span>
+<span class="cm">// OrderService is now impossible to unit test without a real MySQL DB</span>
+
+<span class="kw">public class</span> <span class="cl">MySQLDatabase</span> {
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// Connects to actual MySQL — hardcoded detail</span>
+    }
+}
+
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+    <span class="cm">// ❌ Hard dependency on a concrete low-level class</span>
+    <span class="kw">private</span> <span class="cl">MySQLDatabase</span> db = <span class="kw">new</span> <span class="cl">MySQLDatabase</span>();
+
+    <span class="kw">public void</span> <span class="fn">processOrder</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// business logic...</span>
+        db.<span class="fn">save</span>(order); <span class="cm">// tightly coupled to MySQL</span>
+    }
+    <span class="cm">// Unit testing this is IMPOSSIBLE without a MySQL connection ❌</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="block-label">Fixed — After Applying DIP</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <div class="code-title">Depend on abstraction — inject any implementation</div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="cm">// ✅ GOOD: Abstraction in the middle. Both sides depend on it.</span>
+
+<span class="cm">// Step 1: Define the abstraction</span>
+<span class="kw">public interface</span> <span class="cl">OrderRepository</span> {
+    <span class="kw">void</span> <span class="fn">save</span>(<span class="cl">Order</span> order);
+    <span class="cl">Order</span> <span class="fn">findById</span>(<span class="cl">String</span> id);
+}
+
+<span class="cm">// Step 2: Low-level implementations depend on the abstraction</span>
+<span class="kw">public class</span> <span class="cl">MySQLOrderRepository</span> <span class="kw">implements</span> <span class="cl">OrderRepository</span> {
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="cl">Order</span> o) { <span class="cm">/* MySQL logic */</span> }
+    <span class="kw">public</span> <span class="cl">Order</span> <span class="fn">findById</span>(<span class="cl">String</span> id) { <span class="cm">/* MySQL query */</span> <span class="kw">return null</span>; }
+}
+
+<span class="kw">public class</span> <span class="cl">MongoOrderRepository</span> <span class="kw">implements</span> <span class="cl">OrderRepository</span> {
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="cl">Order</span> o) { <span class="cm">/* MongoDB logic */</span> }
+    <span class="kw">public</span> <span class="cl">Order</span> <span class="fn">findById</span>(<span class="cl">String</span> id) { <span class="cm">/* Mongo query */</span> <span class="kw">return null</span>; }
+}
+
+<span class="cm">// For unit tests — pure in-memory fake</span>
+<span class="kw">public class</span> <span class="cl">InMemoryOrderRepository</span> <span class="kw">implements</span> <span class="cl">OrderRepository</span> {
+    <span class="kw">private</span> <span class="cl">Map</span>&lt;<span class="cl">String</span>, <span class="cl">Order</span>&gt; store = <span class="kw">new</span> <span class="cl">HashMap</span>&lt;&gt;();
+    <span class="kw">public void</span> <span class="fn">save</span>(<span class="cl">Order</span> o) { store.<span class="fn">put</span>(o.<span class="fn">getId</span>(), o); }
+    <span class="kw">public</span> <span class="cl">Order</span> <span class="fn">findById</span>(<span class="cl">String</span> id) { <span class="kw">return</span> store.<span class="fn">get</span>(id); }
+}
+
+<span class="cm">// Step 3: High-level module depends ONLY on the abstraction</span>
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+    <span class="kw">private final</span> <span class="cl">OrderRepository</span> repo; <span class="cm">// interface, not concrete</span>
+
+    <span class="cm">// ✅ Dependency injected via constructor</span>
+    <span class="kw">public</span> <span class="cl">OrderService</span>(<span class="cl">OrderRepository</span> repo) {
+        <span class="kw">this</span>.repo = repo;
+    }
+
+    <span class="kw">public void</span> <span class="fn">processOrder</span>(<span class="cl">Order</span> order) {
+        <span class="cm">// business logic...</span>
+        repo.<span class="fn">save</span>(order); <span class="cm">// works with ANY repository!</span>
+    }
+}
+
+<span class="cm">// Usage — inject the right implementation</span>
+<span class="cl">OrderService</span> prod = <span class="kw">new</span> <span class="cl">OrderService</span>(<span class="kw">new</span> <span class="cl">MySQLOrderRepository</span>());
+<span class="cl">OrderService</span> test = <span class="kw">new</span> <span class="cl">OrderService</span>(<span class="kw">new</span> <span class="cl">InMemoryOrderRepository</span>());
+
+<span class="cm">// Spring Boot does this automatically with @Autowired / @Bean</span>
+<span class="an">@Service</span>
+<span class="kw">public class</span> <span class="cl">OrderService</span> {
+    <span class="an">@Autowired</span>
+    <span class="kw">private</span> <span class="cl">OrderRepository</span> repo; <span class="cm">// Spring injects the right bean</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-label">Real World Analogy</div>
+    <p>A lamp doesn't care what power plant generates the electricity — coal, solar, nuclear. It depends on the standard wall socket (abstraction). The power plant (concrete implementation) is swappable. The lamp (high-level) and power plant (low-level) both depend on the socket standard (abstraction).</p>
+  </div>
+
+  <div class="sys-callout">
+    <div class="sys-callout-title">System Design Application — DIP is Everywhere</div>
+    <ul>
+      <li><strong>Clean Architecture:</strong> Domain layer defines repository interfaces. Infrastructure layer implements them. Domain never imports infrastructure packages.</li>
+      <li><strong>Hexagonal Architecture:</strong> Ports (interfaces) and Adapters (implementations) — core business logic drives ports, adapters implement them</li>
+      <li><strong>Spring Framework:</strong> Built entirely on DIP — @Autowired injects interface implementations. Change the bean, zero code changes in consumers.</li>
+      <li><strong>Kafka consumers:</strong> Business logic depends on MessageProcessor interface — Kafka, RabbitMQ, SQS are swappable implementations</li>
+      <li><strong>Testing:</strong> DIP makes mocking trivial — inject MockRepository in tests, RealRepository in production</li>
+      <li><strong>Feature toggles:</strong> Toggle between FeatureAEnabled and FeatureADisabled implementations at runtime — same interface</li>
+    </ul>
+  </div>
+
+  <div class="rule-box">
+    <h4>Three Types of Dependency Injection in Java</h4>
+    <ul>
+      <li><strong>Constructor injection</strong> (preferred) — dependencies passed in constructor, enforces mandatory dependencies</li>
+      <li><strong>Setter injection</strong> — optional dependencies set after construction, more flexible but weaker guarantees</li>
+      <li><strong>Field injection (@Autowired)</strong> — Spring injects directly into field, convenient but harder to test</li>
+    </ul>
+  </div>
+
+  <div class="interview-tips">
+    <h4>Interview Tips</h4>
+    <ul>
+      <li>DIP is what makes your design testable — always use constructor injection so you can pass mocks in tests</li>
+      <li>In system design: "How would you swap MySQL for Cassandra?" — DIP is the answer. Repository interface absorbs the change.</li>
+      <li>Spring's IoC container is the most famous DIP implementation in Java — know it deeply</li>
+      <li>DIP + OCP together = you can add new implementations AND swap them without touching business logic</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SUMMARY TABLE -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="summary-sec" id="summary">
+  <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:2rem">Complete Reference Summary</h2>
+
+  <div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:3rem">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">Letter</th>
+          <th>Principle</th>
+          <th>Core Rule</th>
+          <th>Key Java Tool</th>
+          <th>System Design Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="td-letter" style="color:var(--s)">S</span></td>
+          <td>Single Responsibility</td>
+          <td>One class, one reason to change</td>
+          <td>Separate service classes, packages</td>
+          <td>Microservices, service decomposition</td>
+        </tr>
+        <tr>
+          <td><span class="td-letter" style="color:var(--o)">O</span></td>
+          <td>Open / Closed</td>
+          <td>Extend without modifying</td>
+          <td>Interfaces, abstract classes, Strategy pattern</td>
+          <td>Plugin systems, payment gateways, channels</td>
+        </tr>
+        <tr>
+          <td><span class="td-letter" style="color:var(--l)">L</span></td>
+          <td>Liskov Substitution</td>
+          <td>Subclasses must be substitutable</td>
+          <td>Proper inheritance, composition</td>
+          <td>Storage/cache/DB abstraction layers</td>
+        </tr>
+        <tr>
+          <td><span class="td-letter" style="color:var(--i)">I</span></td>
+          <td>Interface Segregation</td>
+          <td>No fat interfaces</td>
+          <td>Multiple small focused interfaces</td>
+          <td>CQRS repositories, API contracts</td>
+        </tr>
+        <tr>
+          <td><span class="td-letter" style="color:var(--d)">D</span></td>
+          <td>Dependency Inversion</td>
+          <td>Depend on abstractions</td>
+          <td>Constructor injection, Spring @Autowired</td>
+          <td>Hexagonal architecture, Clean Architecture</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- QUICK REF -->
+  <div class="quick-ref" id="interview">
+    <h3>Interview Quick-Fire Answers</h3>
+    <div class="qr-grid">
+      <div class="qr-item">
+        <div class="qr-q">What is SRP?</div>
+        <div class="qr-a">One class = one reason to change. Split by stakeholder concern.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">What is OCP?</div>
+        <div class="qr-a">Add new behaviour via new classes, not by modifying existing ones.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">What is LSP?</div>
+        <div class="qr-a">A subclass must work wherever the parent is expected, without surprises.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">What is ISP?</div>
+        <div class="qr-a">Split large interfaces. Classes implement only what they need.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">What is DIP?</div>
+        <div class="qr-a">High-level code depends on interfaces, not concrete classes.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">SRP vs ISP?</div>
+        <div class="qr-a">SRP = class has one job. ISP = interface has one role. Complementary.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">OCP vs DIP?</div>
+        <div class="qr-a">OCP says don't modify. DIP says use abstractions. Together = swappable, extensible design.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">Most important?</div>
+        <div class="qr-a">SRP is the foundation. Violate it and all others fall apart.</div>
+      </div>
+      <div class="qr-item">
+        <div class="qr-q">How to test SOLID?</div>
+        <div class="qr-a">If you can mock all dependencies in unit tests with zero real infrastructure, your design is SOLID.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:2rem;margin-top:2rem">
+    <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--accent2);margin-bottom:1rem">The SOLID Mantra for Interviews</h3>
+    <p style="color:var(--muted);line-height:1.8;font-style:italic">"I design classes with a single clear responsibility (S), extend the system by adding code not modifying it (O), ensure subclasses are safely substitutable (L), keep interfaces lean and role-specific (I), and wire everything through abstractions so nothing is tightly coupled (D). Together these make my system easy to test, change, and scale."</p>
+  </div>
+</section>
+
+<footer>
+  <p>SOLID Principles — Java &amp; System Design Reference &nbsp;·&nbsp; Based on Robert C. Martin's principles</p>
+</footer>
+
+</main>
+
+<script>
+const links = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('section[id]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

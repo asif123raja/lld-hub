@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Design Patterns — Complete Visual Guide | GoF 23 Patterns</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/typescript.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: #f5f7fc;
+      font-family: 'Inter', sans-serif;
+      color: #1a2c3e;
+      line-height: 1.5;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .hero {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .hero h1 {
+      font-size: 2.6rem;
+      background: linear-gradient(135deg, #1e2b3c, #2c5a7a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #4a627a;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      background: #e9ecef;
+      display: inline-block;
+      padding: 0.3rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+
+    /* category tabs */
+    .category-tabs {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .cat-btn {
+      background: white;
+      border: none;
+      padding: 0.7rem 1.6rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      font-family: 'Inter', sans-serif;
+      color: #2c4c6c;
+      border: 1px solid #dee4ec;
+    }
+
+    .cat-btn.active {
+      background: #1e4a76;
+      color: white;
+      border-color: #1e4a76;
+      box-shadow: 0 6px 12px -8px rgba(0,0,0,0.2);
+    }
+
+    /* pattern grid */
+    .patterns-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.8rem;
+      margin-bottom: 3rem;
+    }
+
+    /* card styling */
+    .pattern-card {
+      background: white;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.04), 0 2px 4px rgba(0,0,0,0.02);
+      transition: all 0.25s ease;
+      border: 1px solid #eef2f8;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .pattern-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 30px -12px rgba(0,0,0,0.12);
+      border-color: #cddfed;
+    }
+    
+    .pattern-card:active {
+      transform: translateY(0);
+    }
+
+    .card-header {
+      padding: 1.2rem 1.5rem 0.6rem 1.5rem;
+      border-bottom: 2px solid #f0f4fa;
+    }
+
+    .pattern-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pattern-type {
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: #eef2ff;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      color: #1e4a76;
+    }
+
+    .category-creational .pattern-type { background: #e0f2fe; color: #0c6b7e; }
+    .category-structural .pattern-type { background: #e6f7ec; color: #2e6b3e; }
+    .category-behavioral .pattern-type { background: #fef3e2; color: #b45f1b; }
+
+    .oneliner {
+      font-size: 0.85rem;
+      color: #5e727f;
+      margin-top: 0.5rem;
+      font-weight: 500;
+      border-left: 3px solid #bdd3e8;
+      padding-left: 0.7rem;
+    }
+
+    .code-block {
+      background: #1e2a32;
+      color: #eef4ff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      padding: 0.9rem 1rem;
+      margin: 0.8rem 1rem;
+      border-radius: 1rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .example-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      margin: 0.8rem 1rem 0 1rem;
+      color: #6c86a3;
+    }
+
+    .pattern-desc {
+      padding: 0 1rem 0.8rem 1rem;
+      font-size: 0.85rem;
+      color: #2c495e;
+    }
+
+    .real-world {
+      background: #f9fafc;
+      margin: 0.5rem 1rem 1rem 1rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.8rem;
+      font-size: 0.75rem;
+      color: #4b6e8a;
+      border-left: 3px solid #cbdde9;
+    }
+
+    hr {
+      margin: 0 1rem 0.5rem;
+      border: 0;
+      height: 1px;
+      background: #e9edf2;
+    }
+
+    .click-note {
+      text-align: center;
+      padding: 0.7rem;
+      font-size: 0.75rem;
+      color: #5b7999;
+      font-weight: 600;
+      background: #f8fafc;
+      transition: background 0.2s;
+    }
+    
+    .pattern-card:hover .click-note {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.85rem;
+      color: #7f96ae;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 2rem;
+    }
+
+    /* Modal CSS */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.active {
+      display: flex;
+      animation: modalBgFadeIn 0.3s ease forwards;
+    }
+    
+    @keyframes modalBgFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .modal-content {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      width: 100%;
+      max-width: 800px;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    .modal-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: #f1f5f9;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #475569;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.2s;
+      z-index: 10;
+    }
+    
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+      transform: rotate(90deg);
+    }
+    
+    .modal-body-inner {
+      padding: 3rem;
+    }
+    
+    .modal-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      align-items: center;
+    }
+    
+    .interview-badge {
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .interview-badge.high { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .interview-badge.medium { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .interview-badge.low { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 2rem 0 1rem 0;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    
+    .modal-text {
+      font-size: 1.05rem;
+      color: #334155;
+      line-height: 1.7;
+    }
+    
+    .modal-code {
+      margin: 1.2rem 0 !important;
+      font-size: 0.9rem !important;
+      padding: 1.2rem !important;
+    }
+
+    /* custom scrollbar for modal */
+    .modal-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    .modal-content::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 0 1.5rem 1.5rem 0;
+    }
+    .modal-content::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    .modal-content::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 1rem; }
+      .hero h1 { font-size: 1.8rem; }
+      .patterns-grid { grid-template-columns: 1fr; }
+      .modal-body-inner { padding: 2rem 1.5rem; }
+      .modal-title { font-size: 1.8rem; }
+      .modal-overlay { padding: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>⚡ Design Patterns <span style="font-weight: 500;">— Complete Guide</span></h1>
+    <p>23 Gang of Four patterns · reusable solutions · real-world analogies & executable code</p>
+    <div class="badge">🎯 Creational · Structural · Behavioral</div>
+  </div>
+
+  <div class="category-tabs">
+    <button class="cat-btn active" data-cat="all">📌 All Patterns</button>
+    <button class="cat-btn" data-cat="creational">🏗️ Creational (5)</button>
+    <button class="cat-btn" data-cat="structural">🧩 Structural (7)</button>
+    <button class="cat-btn" data-cat="behavioral">🔄 Behavioral (11)</button>
+  </div>
+
+  <div class="patterns-grid" id="patternsGrid"></div>
+  <div class="footer-note">
+    🧠 23 Design Patterns by GoF — Click on any card for deep dives & interview guides.
+    <br>Master for interviews & clean architecture.
+  </div>
+</div>
+
+<!-- Modal Overlay -->
+<div id="patternModal" class="modal-overlay">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // ---------- DATA ----------
+  const patternsData = [
+  {
+    "name": "Singleton",
+    "category": "creational",
+    "type": "Creational",
+    "oneliner": "Exactly one instance globally accessible.",
+    "code": "class Database {\n  private static Database instance;\n  private Database() {}\n  public static synchronized Database getInstance() {\n    if (instance == null) instance = new Database();\n    return instance;\n  }\n}\nDatabase db = Database.getInstance();",
+    "desc": "Private constructor, static method returns same instance. Thread-safe variants matter in production.",
+    "analogy": "\ud83c\udf0d One president \u2014 no matter who asks, same leader.",
+    "explanation": "The Singleton pattern ensures that a class has only one instance, while providing a global access point to this instance. It is typically implemented with a private constructor and a static method. While it solves the problem of restricting instantiation, it can introduce global state, which makes unit testing harder.",
+    "technical": "Commonly used for hardware interface access (e.g., sound card), logging services, configuration settings managers, or thread pools. In multithreaded environments like Java or Go, you often need synchronization tools (like mutex locks or 'double-checked locking') to prevent multiple threads from initializing the singleton simultaneously.",
+    "realworld": "Think of a country's government. There can be many departments and citizens, but there is only one official 'Government' at any given time that acts as a single point of interaction for treaties and laws.",
+    "interviewImportance": "high",
+    "interviewNote": "Extremely common in early interviews. Be ready to write a thread-safe implementation in your language of choice."
+  },
+  {
+    "name": "Factory Method",
+    "category": "creational",
+    "type": "Creational",
+    "oneliner": "Define an interface for creation, subclasses decide which class to instantiate.",
+    "code": "interface Notification { void send(); }\nclass EmailNotif implements Notification { public void send() { System.out.println(\"Email\"); } }\nclass SMSNotif implements Notification { public void send() { System.out.println(\"SMS\"); } }\nclass NotifFactory {\n  public Notification create(String type) {\n    return type.equals(\"email\") ? new EmailNotif() : new SMSNotif();\n  }\n}",
+    "desc": "Encapsulates object creation, promotes loose coupling.",
+    "analogy": "\ud83d\ude97 Car factory: you request 'sedan', factory delivers without you knowing assembly.",
+    "explanation": "Factory Method defines an interface for creating objects, but lets subclasses alter the type of objects that will be created. Instead of calling a constructor directly (using new), you call a factory method. This decouples the client code from the specific implementations.",
+    "technical": "Used heavily in UI frameworks where the framework wants to instantiate UI components, but needs the application to specify which concrete classes to instantiate (e.g., creating a generic 'Document' but letting the app decide if it's a PDFDocument or WordDocument).",
+    "realworld": "A logistics company handles transport. Originally they only use trucks. If they expand to sea logistics, a factory method can return either a 'TruckTransport' object or a 'ShipTransport' object based on the need.",
+    "interviewImportance": "high",
+    "interviewNote": "Fundamental concept. Interviewers love asking how you handle 'if-else' object creation spaghetti\u2014Factory is the answer."
+  },
+  {
+    "name": "Abstract Factory",
+    "category": "creational",
+    "type": "Creational",
+    "oneliner": "Create families of related products (UI themes, cross-platform).",
+    "code": "interface UIFactory { Button createBtn(); }\nclass WinFactory implements UIFactory { \n  public Button createBtn() { return new WinButton(); }\n}\nclass MacFactory implements UIFactory {\n  public Button createBtn() { return new MacButton(); }\n}",
+    "desc": "Abstract Factory vs Factory: one creates a product family, not just single product.",
+    "analogy": "\ud83d\udecb\ufe0f IKEA room sets \u2014 Swedish style gives matching sofa + lamp + table.",
+    "explanation": "Abstract Factory lets you produce families of related objects without specifying their concrete classes. It's essentially a factory of factories. It ensures that the created objects are compatible and belong to the same family or theme.",
+    "technical": "Cross-platform UI design is the classic example. If you want your app to render Windows-style buttons and checkboxes on Windows, and Mac-style on macOS, an Abstract Factory provides matching components.",
+    "realworld": "Buying a modern computing setup. If you choose an 'Apple Factory', you get an iPhone, Mac, and Apple Watch that all sync perfectly. Outputting a mix of Apple and Android devices would break the cohesive ecosystem.",
+    "interviewImportance": "medium",
+    "interviewNote": "Less commonly coded from scratch in 45-min rounds, but frequently asked as a system design concept for cross-platform SDKs."
+  },
+  {
+    "name": "Builder",
+    "category": "creational",
+    "type": "Creational",
+    "oneliner": "Construct complex objects step by step (fluent interface).",
+    "code": "class Pizza {\n  String size; List<String> toppings;\n  private Pizza(Builder b) { size=b.size; toppings=b.toppings; }\n  public static class Builder {\n    String size; List<String> toppings = new ArrayList<>();\n    public Builder size(String s) { this.size = s; return this; }\n    public Builder add(String t) { this.toppings.add(t); return this; }\n    public Pizza build() { return new Pizza(this); }\n  }\n}\nPizza p = new Pizza.Builder().size(\"large\").add(\"mushroom\").build();",
+    "desc": "Separate construction from representation. Great for objects with many optional parameters.",
+    "analogy": "\ud83c\udf54 Custom burger \u2014 choose bun, patty, sauces stepwise.",
+    "explanation": "The Builder pattern separates the construction of a complex object from its representation, allowing the same construction process to create different representations. It helps solve the 'Telescoping Constructor Anti-pattern' (where a constructor has 10+ optional parameters).",
+    "technical": "Prominent in ORM query builders (e.g., query.select(...).where(...).order(...).build()), generating HTML/XML documents, or when you have to instantiate an object with many optional fields.",
+    "realworld": "Ordering at Subway. The worker acts as the 'Builder'. You tell them step-by-step: bread type, meat, cheeses, and sauces, and finally they give you the assembled sub.",
+    "interviewImportance": "high",
+    "interviewNote": "Very popular in OOP design questions. Know how to chain methods (returning 'this' or 'self')."
+  },
+  {
+    "name": "Prototype",
+    "category": "creational",
+    "type": "Creational",
+    "oneliner": "Clone existing objects instead of new instantiation (costly creation).",
+    "code": "class GameCharacter implements Cloneable {\n  int health; String weapon;\n  public GameCharacter(int h, String w) { health=h; weapon=w; }\n  @Override\n  public GameCharacter clone() {\n    try { return (GameCharacter) super.clone(); }\n    catch (Exception e) { return null; }\n  }\n}",
+    "desc": "Useful when object initialization is expensive or configuration is repetitive.",
+    "analogy": "\ud83d\udcc4 Photocopier: copy a 100-page document rather than rewriting.",
+    "explanation": "Prototype is used when the type of objects to create is determined by a prototypical instance, which is cloned to produce new objects. It hides the complexities of creating objects from scratch and avoids the cost of a repetitive initialization.",
+    "technical": "JavaScript uses prototypal inheritance natively. In Java or C#, it's useful when fetching data from a DB is expensive; you fetch it once, and clone the object for further, distinct operations.",
+    "realworld": "Cellular division (Mitosis). A cell doesn't get built from elementary particles starting from scratch; an existing cell duplicates its own DNA and splits into a replica.",
+    "interviewImportance": "low",
+    "interviewNote": "Rarely asked to implement from scratch outside of JS prototypal inheritance questions."
+  },
+  {
+    "name": "Adapter",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Convert interface of an existing class to another interface expected by client.",
+    "code": "class LegacyPrinter { public String printDoc(String text) {} }\ninterface Printer { String print(String text); }\nclass PrinterAdapter implements Printer {\n  private LegacyPrinter legacy;\n  public PrinterAdapter(LegacyPrinter l) { legacy = l; }\n  public String print(String text) { return legacy.printDoc(text); }\n}",
+    "desc": "Wraps incompatible class, translates calls. Useful for integrating third-party libs.",
+    "analogy": "\ud83d\udd0c Power plug adapter \u2014 Indian 2-pin to UK 3-pin.",
+    "explanation": "The Adapter acts as a wrapper between two objects. It catches calls for one object and transforms them to format and interface recognizable by the second object. This prevents extensive refactoring when integrating incompatible codebases or legacy libraries.",
+    "technical": "When consuming an external API that updates to a v2 with different method names, you can write an Adapter so your old code natively calls your existing methods, and the adapter simply routes those calls to the new v2 endpoints.",
+    "realworld": "Translations. If you only speak English and the person you're doing business with only speaks Japanese, you hire a translator (adapter). The translator adapts your English request to Japanese.",
+    "interviewImportance": "high",
+    "interviewNote": "Essential. Interviewers may give you a legacy module and ask you to fit it into a new system."
+  },
+  {
+    "name": "Bridge",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Separate abstraction from implementation so both can vary independently.",
+    "code": "interface Device { void turnOn(); }\nclass TV implements Device { public void turnOn() {} }\nabstract class Remote {\n  protected Device device;\n  public Remote(Device d) { device = d; }\n  public abstract void pressPower();\n}\nclass AdvRemote extends Remote {\n  public AdvRemote(Device d) { super(d); }\n  public void pressPower() { device.turnOn(); }\n}",
+    "desc": "Prevents class explosion. Composition over inheritance.",
+    "analogy": "\ud83c\udfae Universal remote works with TV, radio \u2014 add new remote types without changing devices.",
+    "explanation": "Bridge prevents a 'Cartesian Product' problem (Class Explosion) where adding variants leads to an exponential number of classes. It separates a large class or a set of closely related classes into two separate hierarchies\u2014abstraction and implementation\u2014which can be developed independently.",
+    "technical": "A UI component (like an Alert) on different OS platforms. Instead of 'WindowsAlert', 'MacAlert', 'LinuxAlert', you split the abstractions (SimpleAlert, WarningAlert) and implementations (WinAPI, MacAPI).",
+    "realworld": "A Universal Remote (Abstraction) can control a TV, Radio, or AC (Implementations). If you upgrade your remote to have a touch screen, you don't need to alter the TV.",
+    "interviewImportance": "low",
+    "interviewNote": "A very academic pattern. Knowing it shows you understand 'composition over inheritance', but you probably won't code it in 45 min."
+  },
+  {
+    "name": "Composite",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Treat individual objects & compositions uniformly (tree structures).",
+    "code": "interface Graphic { void render(); }\nclass Dot implements Graphic { public void render() {} }\nclass CompoundGraphic implements Graphic {\n  private List<Graphic> child = new ArrayList<>();\n  public void add(Graphic g) { child.add(g); }\n  public void render() { for(Graphic c : child) c.render(); }\n}",
+    "desc": "Leaf and container share same interface. Used in UI & file systems.",
+    "analogy": "\ud83d\udcc2 File system: single file & folder both have getSize().",
+    "explanation": "Composite allows you to compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly.",
+    "technical": "The DOM (Document Object Model). A <div> element is an element itself, but it can also contain other elements (like <span>, <p>). When you call 'render()' on the root <body>, it triggers render on all children uniformly.",
+    "realworld": "An army. A general gives a command to a brigade. The brigade passes it to regiments, then battalions, down to the individual soldiers. The general doesn't need to find every single soldier; treating the 'Brigade' as a responsive entity works uniformly.",
+    "interviewImportance": "medium",
+    "interviewNote": "Crucial if the interview is about rendering UI, calculating folder sizes, or building organizational charts."
+  },
+  {
+    "name": "Decorator",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Dynamically add behavior to objects at runtime without subclassing.",
+    "code": "interface Coffee { double cost(); }\nclass SimpleCoffee implements Coffee { public double cost() { return 5; } }\nclass MilkDecorator implements Coffee {\n  private Coffee coffee;\n  public MilkDecorator(Coffee c) { coffee = c; }\n  public double cost() { return coffee.cost() + 1.5; }\n}\nCoffee c = new MilkDecorator(new SimpleCoffee());",
+    "desc": "Flexible alternative to subclassing. Wrapping layers.",
+    "analogy": "\ud83d\udc55 Wear clothes layer by layer: person + jacket + hat = dynamic upgrades.",
+    "explanation": "Decorator allows behavior to be added to an individual object, dynamically, without affecting the behavior of other objects from the same class. It wraps the original object in a decorator object that has the same interface.",
+    "technical": "Java I/O streams are the classic example (new BufferedReader(new InputStreamReader(new FileInputStream(...)))). Also heavily used in modern frameworks as Python/TS decorators (@Logger, @Cache) for cross-cutting concerns.",
+    "realworld": "Ordering at a coffee shop. You start with a base coffee. Then you 'wrap' it with a Milk addition, then wrap that with Caramel. The total cost is calculated by unwrapping each layer.",
+    "interviewImportance": "high",
+    "interviewNote": "Often asked. If they ask 'How do you add tracking, logging, and caching to a generic API caller without modifying it?' \u2013 Decorator is the answer."
+  },
+  {
+    "name": "Facade",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Provide simplified interface to a complex subsystem.",
+    "code": "class VideoPlayer { public void playMP4() {} }\nclass AudioMixer { public void setVolume() {} }\nclass HomeTheaterFacade {\n  private VideoPlayer p; private AudioMixer m;\n  public HomeTheaterFacade(VideoPlayer p, AudioMixer m) { this.p=p; this.m=m; }\n  public void watch() { p.playMP4(); m.setVolume(); }\n}",
+    "desc": "Hides complexity, improves usability.",
+    "analogy": "\ud83c\udfac Hotel concierge: 'arrange taxi & dinner' \u2014 you don't call taxi/driver directly.",
+    "explanation": "A Facade is a class that provides a simple, high-level interface to a complex subsystem containing many moving parts. It shields the client from the complexities of the sub-components and makes the subsystem easier to use.",
+    "technical": "A computer startup sequence API. Instead of the user calling 'cpu.boot()', 'memory.load()', 'harddrive.read()', there is just a single 'computer.start()' facade method that handles the orchestration.",
+    "realworld": "Customer Support Call Center. You call one number, and the operator acts as a facade, coordinating with billing, technical, and dispatch departments behind the scenes to solve your issue.",
+    "interviewImportance": "high",
+    "interviewNote": "A staple of clean API design. Excellent to mention during system design to show you keep client-facing APIs clean."
+  },
+  {
+    "name": "Flyweight",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Share common parts of object state to reduce memory footprint.",
+    "code": "class TreeType { String name, color; }\nclass TreeFactory {\n  static Map<String, TreeType> types = new HashMap<>();\n  public static TreeType getType(String n, String c) {\n    types.putIfAbsent(n, new TreeType(n, c));\n    return types.get(n);\n  }\n}",
+    "desc": "Intrinsic state shared, extrinsic stored separately.",
+    "analogy": "\u265f\ufe0f Chess pieces: one shared 'white pawn' object, positions vary per board.",
+    "explanation": "Flyweight minimizes memory usage by sharing as much data as possible with similar objects. It splits state into 'intrinsic' (shared and immutable, like a tree's texture) and 'extrinsic' (unique and variable, like a tree's specific X,Y coordinates).",
+    "technical": "Rendering millions of particles in a game. Text editors representing huge documents: instead of storing font/size/color info in every single 'Character' object, the characters reference shared 'Formatting' objects.",
+    "realworld": "A library with 10 copies of the same book. The content of the book implies 'intrinsic' state (shared by all copies). The specific shelf it sits on or who checked it out is 'extrinsic'.",
+    "interviewImportance": "low",
+    "interviewNote": "Only relevant in system design questions focusing purely on resource or memory constraints (e.g., 'Design an online multiplayer game engine')."
+  },
+  {
+    "name": "Proxy",
+    "category": "structural",
+    "type": "Structural",
+    "oneliner": "Control access to another object (lazy, protection, caching).",
+    "code": "interface Video { void play(); }\nclass ExpensiveVideo implements Video {\n  public ExpensiveVideo() { System.out.println(\"Loading...\"); }\n  public void play() {}\n}\nclass VideoProxy implements Video {\n  private ExpensiveVideo video;\n  public void play() {\n    if(video == null) video = new ExpensiveVideo();\n    video.play();\n  }\n}",
+    "desc": "Virtual proxy delays creation, protection proxy checks permissions.",
+    "analogy": "\ud83c\udfa4 Celebrity manager: filters access before reaching star.",
+    "explanation": "A Proxy provides a surrogate or placeholder for another object to control access to it. This can be to delay instantiation (Virtual Proxy), check permissions (Protection Proxy), log requests, or cache results (Caching Proxy).",
+    "technical": "Network proxies, ORM lazy-loading arrays (a proxy simulates a collection and intercepts the first read call to actually execute a DB query), or JavaScript's native Proxy object used for reactivity in Vue/MobX.",
+    "realworld": "A credit card is a proxy for a bank account. It implements the same interface (currency transaction) but adds security, logging, and convenience compared to physically lugging around cash.",
+    "interviewImportance": "high",
+    "interviewNote": "Extremely relevant. Lazy loading, caching, and interceptors are massive components of modern scalable app design."
+  },
+  {
+    "name": "Chain of Responsibility",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Pass request along chain of handlers until one processes it.",
+    "code": "abstract class Handler {\n  protected Handler next;\n  public void setNext(Handler h) { next = h; }\n  public abstract void handle(String req);\n}\nclass L1 extends Handler {\n  public void handle(String req) {\n    if(req.equals(\"L1\")) System.out.println(\"L1 fixed\");\n    else if(next != null) next.handle(req);\n  }\n}",
+    "desc": "Decouples sender and receiver. ATM cash dispenser, logging levels.",
+    "analogy": "\ud83d\udcde Customer support: L1 \u2192 L2 \u2192 manager escalates if needed.",
+    "explanation": "Chain of Responsibility passes a request sequentially along a dynamic chain of potential handlers until one of them handles it. This decouples the sender of the request from its receiver and allows adding or removing handlers dynamically.",
+    "technical": "Express.js middleware is a classic example (req, res, next). Also used extensively in UI event handling (event bubbling up the DOM tree).",
+    "realworld": "Approval processes in a corporation. You ask for a $500 expense approval. Your manager can approve up to $100. They can't handle it, so they pass it 'up the chain' to the Director, who passes it to the VP.",
+    "interviewImportance": "medium",
+    "interviewNote": "Good to know when asked to design systems with flexible, pipeline-based logic, like authentication/validation layers."
+  },
+  {
+    "name": "Command",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Encapsulate request as an object (undo/redo, queue, log).",
+    "code": "interface Command { void exec(); void undo(); }\nclass LightOn implements Command {\n  private Light light;\n  public LightOn(Light l) { light = l; }\n  public void exec() { light.on(); }\n  public void undo() { light.off(); }\n}",
+    "desc": "Supports transactional behavior, history.",
+    "analogy": "\ud83d\udcdd Restaurant order slip: waiter writes order (command), kitchen executes, can cancel.",
+    "explanation": "Command turns a request into a stand-alone object containing all info about the request. This transformation lets you queue requests, log them, delay their execution, and support undo/redo operations reliably.",
+    "technical": "Redux actions are essentially Command objects. Also deeply used in Task scheduling queues (like Celery/RabbitMQ workers handling jobs).",
+    "realworld": "A printed ticket for valet parking. The ticket encapsulates the 'retrieve this specific car' command. The valet can put it in a queue, pass it to an associate, or cancel it.",
+    "interviewImportance": "medium",
+    "interviewNote": "Any question asking 'How would you implement an Undo/Redo feature for a text editor?' entirely relies on the Command pattern."
+  },
+  {
+    "name": "Iterator",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Traverse collection without exposing underlying representation.",
+    "code": "class ArrayIter<T> implements Iterator<T> {\n  private T[] arr; private int idx = 0;\n  public ArrayIter(T[] a) { arr = a; }\n  public boolean hasNext() { return idx < arr.length; }\n  public T next() { return arr[idx++]; }\n}",
+    "desc": "Unified way to iterate lists, trees, graphs.",
+    "analogy": "\ud83d\udcfa TV remote: press 'next channel' without knowing internal storage.",
+    "explanation": "Iterator extracts the traversal behavior of a collection into a separate object. Multiple iterators can traverse the same collection independently, and you interact purely through methods like 'next()' and 'hasNext()'.",
+    "technical": "In almost all modern languages, looping mechanisms (like 'for...of' in JS or 'for item in list' in Python) use underlying Iterator interfaces. Essential for iterating complex custom structures like Trees sequentially.",
+    "realworld": "A tour guide pointing out stops. You, the tourist, act as the client. You just tell the guide 'next', and they handle the complex mapping to get to the next destination.",
+    "interviewImportance": "low",
+    "interviewNote": "Too built-in to modern syntax to be asked often, unless the question requires custom Tree/Graph traversals."
+  },
+  {
+    "name": "Mediator",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Centralize complex communications between objects (air traffic control).",
+    "code": "class ChatRoom {\n  private List<User> users = new ArrayList<>();\n  public void add(User u) { users.add(u); }\n  public void send(String msg, User sender) {\n    for(User u : users) if(u != sender) u.recv(msg);\n  }\n}",
+    "desc": "Reduces direct dependencies, promotes loose coupling.",
+    "analogy": "\u2708\ufe0f ATC tower: planes communicate via tower, not directly.",
+    "explanation": "Mediator restricts direct communications between the objects and forces them to collaborate only via a mediator object. This reduces chaotic, 'spider-web' dependencies (many-to-many relationships) between modules.",
+    "technical": "Message Brokers in microservices architectures (Kafka, RabbitMQ) act as mediators between services. In UI, a 'Grid' controller might mediate between filters, sort buttons, and data tables.",
+    "realworld": "Air Traffic Control. Planes shouldn't communicate with each other directly to figure out landings. They talk to ATC, and the tower choreographs the whole airspace.",
+    "interviewImportance": "low",
+    "interviewNote": "Rarely asked as a specific LLD implementation, but the conceptual equivalent\u2014event buses\u2014is heavily used in front-end design."
+  },
+  {
+    "name": "Memento",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Capture and externalize object's state for later restore (undo).",
+    "code": "class Memento {\n  private String state;\n  public Memento(String s) { state = s; }\n  public String getState() { return state; }\n}\nclass Editor {\n  private String text;\n  public Memento save() { return new Memento(text); }\n  public void restore(Memento m) { text = m.getState(); }\n}",
+    "desc": "Preserves encapsulation, history snapshot.",
+    "analogy": "\ud83c\udfae Game save: restore from checkpoint after death.",
+    "explanation": "Memento is used to safely snapshot and restore an object's internal state without violating encapsulation. The snapshot object (the Memento) is given to a Caretaker for safekeeping, ensuring the Caretaker cannot alter it.",
+    "technical": "Implementing transactional boundaries in applications, or document versions in CMS platforms. Often paired closely with the Command pattern for robust Undo mechanics.",
+    "realworld": "Taking a photograph of your desk layout before disassembling it to clean. The photograph is the memento. Later, you use it to safely restore the exact arrangement.",
+    "interviewImportance": "low",
+    "interviewNote": "Niche. Usually only discussed as a companion to the Command pattern for implementing Undo functions."
+  },
+  {
+    "name": "Observer",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Notify dependents automatically when subject changes state.",
+    "code": "interface Observer { void update(String d); }\nclass Subject {\n  private List<Observer> obs = new ArrayList<>();\n  public void sub(Observer o) { obs.add(o); }\n  public void notify(String d) {\n    for(Observer o : obs) o.update(d);\n  }\n}",
+    "desc": "Publish-subscribe core pattern. Event handling.",
+    "analogy": "\ud83d\udcf0 Newspaper subscription: new edition delivered to all subscribers.",
+    "explanation": "Observer lets you define a publish-subscribe mechanism to notify multiple objects about any events that happen to the object they're observing. The subject maintains a list of dependents and calls one of their methods automatically.",
+    "technical": "DOM Event Listeners (button.addEventListener) are pure Observer. Reactive programming libraries like RxJS, or managing state in React/Vue rely fundamentally on this pattern.",
+    "realworld": "A newsletter. You subscribe with your email. Instead of you querying the creator daily ('did you write anything?'), the creator mass-emits the new data as soon as it exists.",
+    "interviewImportance": "high",
+    "interviewNote": "Guaranteed to be discussed. Almost all message queue/pub-sub system design questions relate directly to Observer."
+  },
+  {
+    "name": "State",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Alter object behavior when its internal state changes (state machine).",
+    "code": "interface State { void handle(); }\nclass GreenState implements State { public void handle() {} }\nclass TrafficLight {\n  private State state;\n  public void setState(State s) { state = s; }\n  public void req() { state.handle(); }\n}",
+    "desc": "Avoids massive conditionals; each state encapsulates behavior.",
+    "analogy": "\ud83d\udea6 Traffic light: Red/Yellow/Green \u2014 different reactions to same signal.",
+    "explanation": "The State pattern encapsulates state-specific behaviors inside distinct state objects. Instead of the context class holding a giant 'switch' statement, it delegates behavior execution to its currently linked state object.",
+    "technical": "Implementing highly complex State Machines\u2014like the workflow of an E-commerce Order ('Pending', 'Shipped', 'Delivered', 'Cancelled'). Each state knows how it can transition.",
+    "realworld": "A vending machine. Pressing a button has a totally different behavior depending on the State: 'Waiting for coins', 'Processing Selection', or 'Dispensing'.",
+    "interviewImportance": "high",
+    "interviewNote": "Very popular for questions involving workflows or lifecycles (e.g., 'Design an elevator control system' or 'Design a parking lot machine')."
+  },
+  {
+    "name": "Strategy",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Define family of algorithms, make them interchangeable at runtime.",
+    "code": "interface PayStrategy { void pay(int amt); }\nclass PayPal implements PayStrategy { public void pay(int amt) {} }\nclass Checkout {\n  private PayStrategy strategy;\n  public void setStrategy(PayStrategy s) { strategy = s; }\n  public void exec(int amt) { strategy.pay(amt); }\n}",
+    "desc": "Open/closed principle: add new algorithms without touching context.",
+    "analogy": "\ud83d\uddfa\ufe0f GPS navigation: switch between 'fastest' and 'avoid highways' on the fly.",
+    "explanation": "Strategy defines a family of algorithms, encapsulates each one, and makes them interchangeable. Strategy lets the algorithm vary independently from the clients that use it. It strongly promotes favor composition over inheritance and the Open/Closed Principle.",
+    "technical": "Sorting algorithms (passing different comparators), authentication mechanisms (OAuth, JWT, Basic), or payment gateways processing logic.",
+    "realworld": "Going to the airport. Depending on your context, you dynamically choose a transportation strategy: catching a bus, calling a taxi, or driving yourself.",
+    "interviewImportance": "high",
+    "interviewNote": "One of the most frequently asked. If they ask 'How do you design a system that needs to calculate taxes differently for 50 US States?', Strategy is the answer."
+  },
+  {
+    "name": "Template Method",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Define algorithm skeleton in base class, let subclasses override steps.",
+    "code": "abstract class DataMiner {\n  public final void process() { load(); analyze(); export(); }\n  protected abstract void load();\n  protected void analyze() { System.out.println(\"analyze\"); }\n  protected void export() { System.out.println(\"export\"); }\n}",
+    "desc": "Hollywood principle: don't call us, we'll call you.",
+    "analogy": "\ud83c\udf70 Cake recipe: same steps (mix, bake, decorate) but specific ingredients vary.",
+    "explanation": "Template Method defines the skeleton of an algorithm in a superclass but lets subclasses override specific steps of the algorithm without changing its structure. The base class controls the overall flow.",
+    "technical": "Component lifecycles in Frontend Frameworks (React/Angular) act as template methods\u2014the framework calls 'componentDidMount' or 'ngOnInit' at predetermined times in the larger flow.",
+    "realworld": "Housing construction. The foundation is poured, then walls, then roof. The builder (subclass) can decide what material to use for the walls, but they cannot build the roof before the foundation.",
+    "interviewImportance": "medium",
+    "interviewNote": "Less popular nowadays strictly as a design pattern because it relies on inheritance, but good to know for building abstract base flows."
+  },
+  {
+    "name": "Visitor",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Add new operations to object structure without modifying classes.",
+    "code": "interface Visitor { void visit(Circle c); }\nclass XMLVisitor implements Visitor {\n  public void visit(Circle c) { System.out.println(\"<c/>\"); }\n}\ninterface Shape { void accept(Visitor v); }\nclass Circle implements Shape {\n  public void accept(Visitor v) { v.visit(this); }\n}",
+    "desc": "Separates algorithm from object structure, double dispatch.",
+    "analogy": "\ud83e\ude7a Health inspector visits different restaurants: applies unique rules per restaurant type.",
+    "explanation": "Visitor lets you separate algorithms from the objects on which they operate. You define a separate visitor object containing the logic. Useful when you have a large structure (like a tree/graph) of heterogenous objects and want to perform an operation on all elements.",
+    "technical": "Translating/compiling code. An Abstract Syntax Tree (AST) consists of various node types. Instead of adding 'exportToAssembly()' to every node, you create an 'AssemblyExportVisitor' that visits each node type.",
+    "realworld": "An insurance agent. They visit varied entities: homes, cars, factories. The agent applies entirely different risk formulas depending on what they are currently 'visiting'.",
+    "interviewImportance": "low",
+    "interviewNote": "Rarely asked in general software engineering interviews, unless you are interviewing for teams building compilers, static analyzers, or tools."
+  },
+  {
+    "name": "Interpreter",
+    "category": "behavioral",
+    "type": "Behavioral",
+    "oneliner": "Interpret sentences in a language (grammar, expressions).",
+    "code": "interface Expr { boolean interpret(String ctx); }\nclass TermExpr implements Expr {\n  private String data;\n  public TermExpr(String d) { data = d; }\n  public boolean interpret(String ctx) { return ctx.contains(data); }\n}",
+    "desc": "Used in SQL parsing, regex engines, compilers.",
+    "analogy": "\ud83c\udf10 Language translator: applies grammar rules to each sentence.",
+    "explanation": "Interpreter provides a way to evaluate sentences or grammar belonging to a language by building a syntax tree. Every grammar rule translates to a class. It is highly specific and practically acts as a mini-parser.",
+    "technical": "Regex engines, SQL parser sub-components, or mathematical expression evaluators implementing Abstract Syntax Trees (ASTs).",
+    "realworld": "Musical sheet notation. Musicians act as an interpreter, reading specific symbols on lines, contextualizing them with tempo signatures, and executing the sound.",
+    "interviewImportance": "low",
+    "interviewNote": "Almost never asked in standard technical interviews."
+  }
+];
+
+  // Render function with category filter
+  function renderPatterns(filterCategory) {
+    const grid = document.getElementById('patternsGrid');
+    if (!grid) return;
+    const filtered = filterCategory === 'all' ? patternsData : patternsData.filter(p => p.category === filterCategory);
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem;">✨ No patterns in this category</div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map((p, index) => `
+      <div class="pattern-card category-${p.category}" onclick="openModal('${p.name.replace(/'/g, "\'")}')">
+        <div class="card-header">
+          <div class="pattern-name">
+            ${p.name}
+            <span class="pattern-type">${p.type}</span>
+          </div>
+          <div class="oneliner">💡 ${p.oneliner}</div>
+        </div>
+        <div class="example-title">📄 CODE EXAMPLE</div>
+        <div class="code-block" style="padding:0;"><pre style="margin:0; padding:0.9rem 1rem; font-family:inherit; background:transparent;"><code class="language-java">${escapeHtml(p.code)}</code></pre></div>
+        <div class="pattern-desc">${p.desc}</div>
+        <div class="real-world">🔍 REAL-WORLD: ${p.analogy}</div>
+        <div style="flex-grow: 1;"></div> <!-- Spacer -->
+        <hr style="margin-bottom: 0;"/>
+        <div class="click-note">👆 Click for detailed guide & interview prep</div>
+      </div>
+    `).join('');
+    
+    if (window.hljs) {
+      document.querySelectorAll('#patternsGrid pre code').forEach(el => hljs.highlightElement(el));
+    }
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  }
+
+  // Modal logic
+  function openModal(patternName) {
+    const p = patternsData.find(x => x.name === patternName);
+    if(!p) return;
+
+    let badgeIcon = p.interviewImportance === 'high' ? '🔥' : (p.interviewImportance === 'medium' ? '⭐' : '🧊');
+
+    document.getElementById('modalBody').innerHTML = `
+      <div class="modal-body-inner">
+        <h2 class="modal-title">${p.name}</h2>
+        <div class="modal-meta">
+          <span class="pattern-type" style="background:#f1f5f9; color:#334155;">🏗️ ${p.type} Pattern</span>
+          <span class="interview-badge ${p.interviewImportance}">
+            ${badgeIcon} Priority: ${p.interviewImportance.toUpperCase()}
+          </span>
+        </div>
+
+        <p class="modal-text" style="font-size:1.15rem; font-weight:500; color:#1e293b; margin-bottom: 1.5rem; border-left: 4px solid #cbd5e1; padding-left: 1rem;">
+          ${p.oneliner}
+        </p>
+
+        <h3 class="section-title">📖 Deep Explanation</h3>
+        <p class="modal-text">${p.explanation}</p>
+
+        <h3 class="section-title">💻 Technical Uses & Examples</h3>
+        <p class="modal-text">${p.technical}</p>
+        <div class="code-block modal-code" style="padding:0;"><pre style="margin:0; padding:1.2rem; font-family:inherit; background:transparent;"><code class="language-java">${escapeHtml(p.code)}</code></pre></div>
+
+        <h3 class="section-title">🌍 Real-World Analogy</h3>
+        <p class="modal-text"><strong>Short form:</strong> ${p.analogy}</p>
+        <p class="modal-text" style="margin-top:0.8rem;"><strong>Deep dive:</strong> ${p.realworld}</p>
+
+        <h3 class="section-title">🎙️ Interview Preparation</h3>
+        <p class="modal-text"><strong>Priority:</strong> <span class="interview-badge ${p.interviewImportance}" style="padding: 0.2rem 0.6rem; margin-left: 0.5rem;">${p.interviewImportance}</span></p>
+        <p class="modal-text" style="margin-top:0.8rem;"><strong>What you must know:</strong> ${p.interviewNote}</p>
+      </div>
+    `;
+    
+    if (window.hljs) {
+      document.querySelectorAll('#modalBody pre code').forEach(el => hljs.highlightElement(el));
+    }
+    
+    document.getElementById('patternModal').classList.add('active');
+    document.body.style.overflow = 'hidden'; // prevent background scrolling
+  }
+
+  function closeModal() {
+    document.getElementById('patternModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // Close modal when clicking outside
+  document.getElementById('patternModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeModal();
+    }
+  });
+  
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(event) {
+    if (event.key === "Escape" && document.getElementById('patternModal').classList.contains('active')) {
+      closeModal();
+    }
+  });
+
+  // Tab switching + active style
+  const btns = document.querySelectorAll('.cat-btn');
+  let currentFilter = 'all';
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.getAttribute('data-cat');
+      if (!cat) return;
+      currentFilter = cat;
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPatterns(currentFilter);
+    });
+  });
+
+  // initial render all
+  renderPatterns('all');
+</script>
+</body>
+</html>

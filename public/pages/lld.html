@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LLD Interview Masterclass</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#09090b;
+  --s1:#0f0f12;
+  --s2:#141418;
+  --s3:#1a1a22;
+  --border:#252530;
+  --border2:#2e2e3d;
+  --text:#e2e2f0;
+  --muted:#6b6b85;
+  --muted2:#4a4a60;
+  --cyan:#00d9c0;
+  --cyan-d:rgba(0,217,192,.1);
+  --cyan-b:rgba(0,217,192,.2);
+  --gold:#f5c842;
+  --gold-d:rgba(245,200,66,.08);
+  --gold-b:rgba(245,200,66,.2);
+  --rose:#ff4d6d;
+  --rose-d:rgba(255,77,109,.08);
+  --rose-b:rgba(255,77,109,.2);
+  --violet:#a78bfa;
+  --violet-d:rgba(167,139,250,.08);
+  --green:#22c55e;
+  --green-d:rgba(34,197,94,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Crimson Pro',serif;font-size:16px;line-height:1.8}
+
+/* PROGRESS */
+#pb{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--rose));width:0%;z-index:999;transition:width .1s}
+
+/* TOP NAV */
+.topnav{
+  position:fixed;top:0;left:0;right:0;
+  height:52px;
+  background:rgba(9,9,11,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 24px;gap:6px;z-index:100;
+  overflow-x:auto;
+}
+.topnav::-webkit-scrollbar{display:none}
+.tnav-brand{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:20px;letter-spacing:.06em;
+  color:var(--cyan);margin-right:20px;
+  white-space:nowrap;flex-shrink:0;
+}
+.tnav-btn{
+  padding:5px 14px;border-radius:20px;
+  font-family:'DM Mono',monospace;font-size:11px;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:all .18s;border:1px solid var(--border2);
+  background:transparent;color:var(--muted);
+}
+.tnav-btn:hover{color:var(--text);border-color:var(--muted)}
+.tnav-btn.active{background:var(--cyan-d);border-color:var(--cyan);color:var(--cyan)}
+.tnav-btn.beg{--hc:var(--green);--hb:var(--green-d)}
+.tnav-btn.beg.active{background:var(--green-d);border-color:var(--green);color:var(--green)}
+.tnav-btn.int{--hc:var(--gold);--hb:var(--gold-d)}
+.tnav-btn.int.active{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+
+/* LAYOUT */
+.layout{display:flex;margin-top:52px;min-height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+aside{
+  width:260px;min-width:260px;
+  background:var(--s1);
+  border-right:1px solid var(--border);
+  position:sticky;top:52px;
+  height:calc(100vh - 52px);
+  overflow-y:auto;padding:20px 0 40px;
+  flex-shrink:0;
+}
+aside::-webkit-scrollbar{width:3px}
+aside::-webkit-scrollbar-thumb{background:var(--border2)}
+.sb-section{
+  padding:14px 18px 6px;
+  font-family:'DM Mono',monospace;
+  font-size:9px;text-transform:uppercase;letter-spacing:.15em;
+  color:var(--muted2);
+}
+aside a{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 18px;color:var(--muted);
+  text-decoration:none;font-family:'DM Mono',monospace;
+  font-size:12px;transition:all .15s;
+  border-left:2px solid transparent;
+  cursor:pointer;
+}
+aside a:hover{color:var(--text);background:var(--s2)}
+aside a.active{color:var(--cyan);border-left-color:var(--cyan);background:var(--cyan-d)}
+aside a.beg-link.active{color:var(--green);border-left-color:var(--green);background:var(--green-d)}
+aside a.int-link.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold-d)}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-beg{background:var(--green)}
+.dot-int{background:var(--gold)}
+
+/* MAIN */
+main{flex:1;max-width:860px;padding:0;overflow-x:hidden}
+
+/* HERO */
+.hero{
+  padding:60px 52px 50px;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'LLD';
+  position:absolute;right:-20px;top:-20px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:200px;color:rgba(0,217,192,.03);
+  pointer-events:none;line-height:1;
+}
+.hero-tag{
+  font-family:'DM Mono',monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--cyan);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.hero-tag::before{content:'';width:24px;height:1px;background:var(--cyan)}
+.hero h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:62px;letter-spacing:.04em;
+  color:#fff;line-height:.95;margin-bottom:16px;
+}
+.hero h1 span{color:var(--cyan)}
+.hero p{color:var(--muted);font-size:16px;max-width:540px;line-height:1.7}
+.hero-stats{
+  display:flex;gap:32px;margin-top:28px;flex-wrap:wrap;
+}
+.hstat{
+  font-family:'DM Mono',monospace;
+  border-left:2px solid var(--border2);
+  padding-left:14px;
+}
+.hstat-n{font-size:22px;color:var(--cyan);display:block}
+.hstat-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+
+/* CARD (each problem) */
+.card{
+  border-bottom:1px solid var(--border);
+  display:none;
+}
+.card.visible{display:block}
+.card-header{
+  padding:36px 52px 28px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.ch-meta{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+}
+.ch-num{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--muted);
+}
+.level-badge{
+  font-family:'DM Mono',monospace;font-size:9.5px;
+  padding:2px 9px;border-radius:10px;font-weight:500;
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.lbeg{background:var(--green-d);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.lint{background:var(--gold-d);color:var(--gold);border:1px solid rgba(245,200,66,.25)}
+.card-header h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:36px;letter-spacing:.04em;color:#fff;
+  line-height:1;margin-bottom:10px;
+}
+.ch-desc{color:var(--muted);font-size:15px;max-width:640px;line-height:1.7}
+
+/* CARD BODY */
+.card-body{padding:36px 52px}
+
+/* TABS */
+.tabs{
+  display:flex;gap:0;margin-bottom:28px;
+  border-bottom:1px solid var(--border);
+}
+.tab{
+  padding:10px 18px;
+  font-family:'DM Mono',monospace;font-size:11.5px;
+  color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all .15s;margin-bottom:-1px;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* TAB PANELS */
+.panel{display:none}
+.panel.active{display:block}
+
+/* SECTION TITLES */
+.stitle{
+  font-family:'DM Mono',monospace;
+  font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+  color:var(--cyan);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.stitle::before{content:'//'}
+
+/* TEXT */
+p.body{color:#b0b0c8;font-size:15px;margin-bottom:14px;line-height:1.75}
+
+/* BOXES */
+.box{
+  border-radius:10px;padding:16px 20px;margin:14px 0;
+  display:flex;gap:14px;
+}
+.box.approach{background:var(--cyan-d);border:1px solid var(--cyan-b)}
+.box.warn{background:var(--rose-d);border:1px solid var(--rose-b)}
+.box.info{background:var(--violet-d);border:1px solid rgba(167,139,250,.2)}
+.box.tip{background:var(--green-d);border:1px solid rgba(34,197,94,.2)}
+.box-icon{font-size:16px;flex-shrink:0;margin-top:2px}
+.box p{margin:0;font-size:14px;color:#b0b0c8;line-height:1.65}
+.box p strong{color:var(--text)}
+.box h5{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.box.approach h5{color:var(--cyan)}
+.box.warn h5{color:var(--rose)}
+.box.info h5{color:var(--violet)}
+.box.tip h5{color:var(--green)}
+
+/* CODE */
+.cb{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:8px;margin:14px 0 20px;overflow:hidden;
+}
+.cb-top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 16px;background:var(--s2);
+  border-bottom:1px solid var(--border);
+}
+.cb-lbl{
+  font-family:'DM Mono',monospace;font-size:10.5px;color:var(--muted);
+  display:flex;align-items:center;gap:7px;
+}
+.cb-lbl::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--cyan);opacity:.7}
+.cpbtn{
+  background:none;border:1px solid var(--border2);color:var(--muted);
+  font-family:'DM Mono',monospace;font-size:10px;padding:2px 9px;
+  border-radius:4px;cursor:pointer;transition:all .15s;
+}
+.cpbtn:hover{color:var(--text);border-color:var(--muted)}
+.cpbtn.ok{color:var(--green);border-color:var(--green)}
+pre{
+  padding:18px 20px;overflow-x:auto;
+  font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.7;
+  color:#ccd6f6;
+}
+pre::-webkit-scrollbar{height:3px}
+pre::-webkit-scrollbar-thumb{background:var(--border2)}
+.k{color:#ff79c6}
+.cl{color:#8be9fd}
+.fn{color:#50fa7b}
+.s{color:#f1fa8c}
+.cm{color:#4a5578;font-style:italic}
+.t{color:#bd93f9}
+.n{color:var(--cyan)}
+
+/* DIAGRAM */
+.diagram{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:20px 22px;margin:14px 0 20px;
+  font-family:'DM Mono',monospace;font-size:12px;
+  color:#8892b0;line-height:1.9;overflow-x:auto;
+}
+.diag-title{
+  font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--muted2);margin-bottom:12px;
+  border-bottom:1px dashed var(--border2);padding-bottom:8px;
+}
+
+/* TABLE */
+table.qt{
+  width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13.5px;
+}
+table.qt th{
+  background:var(--s2);color:var(--cyan);
+  font-family:'DM Mono',monospace;font-size:10px;
+  text-transform:uppercase;letter-spacing:.07em;
+  padding:10px 14px;text-align:left;
+  border-bottom:1px solid var(--border2);
+}
+table.qt td{
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  color:#9090b0;
+}
+table.qt td:first-child{color:var(--text);font-weight:500}
+table.qt tr:last-child td{border-bottom:none}
+table.qt tr:hover td{background:var(--s2)}
+
+/* Q&A BLOCK */
+.qa-list{display:flex;flex-direction:column;gap:12px}
+.qa{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+}
+.qa-q{
+  padding:13px 18px;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:14px;transition:background .15s;
+}
+.qa-q:hover{background:var(--s3)}
+.qa-q-text{
+  font-size:14.5px;color:var(--text);font-weight:400;
+}
+.qa-icon{
+  color:var(--muted2);font-size:16px;flex-shrink:0;
+  transition:transform .2s;
+}
+.qa.open .qa-icon{transform:rotate(45deg);color:var(--cyan)}
+.qa.open .qa-q{background:var(--s3)}
+.qa-a{
+  display:none;padding:14px 18px 16px;
+  border-top:1px solid var(--border);
+  background:var(--s1);
+}
+.qa.open .qa-a{display:block}
+.qa-a p{font-size:14px;color:#9090b0;margin:0;line-height:1.7}
+.qa-a ul{margin:8px 0 0 18px;color:#9090b0}
+.qa-a li{font-size:13.5px;margin-bottom:5px}
+.qa-a code{
+  font-family:'DM Mono',monospace;
+  background:var(--s3);border:1px solid var(--border2);
+  padding:1px 6px;border-radius:3px;font-size:12px;color:var(--cyan);
+}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.gc{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;padding:16px 18px;
+}
+.gc h5{
+  font-family:'DM Mono',monospace;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.08em;
+  color:var(--gold);margin-bottom:8px;
+}
+.gc p{font-size:13.5px;color:#8080a0;margin:0;line-height:1.6}
+.gc ul{margin:6px 0 0 16px}
+.gc li{font-size:13px;color:#8080a0;margin-bottom:4px}
+
+/* PATTERN TAG */
+.ptag{
+  display:inline-block;
+  font-family:'DM Mono',monospace;font-size:10px;
+  padding:3px 10px;border-radius:12px;margin:3px;
+  background:var(--violet-d);border:1px solid rgba(167,139,250,.25);
+  color:var(--violet);
+}
+
+/* DIVIDER */
+hr.div{border:none;border-top:1px solid var(--border);margin:28px 0}
+
+/* UL */
+ul.bl{margin:8px 0 14px 18px;color:#8888a8}
+ul.bl li{margin-bottom:6px;font-size:14.5px}
+ul.bl li strong{color:var(--text)}
+
+code{
+  font-family:'DM Mono',monospace;
+  background:var(--s3);border:1px solid var(--border2);
+  padding:1px 6px;border-radius:3px;font-size:12.5px;color:var(--cyan);
+}
+
+@media(max-width:900px){
+  aside{display:none}
+  .card-header,.card-body{padding:24px 20px}
+  .hero{padding:40px 20px 32px}
+  .hero h1{font-size:42px}
+  .g2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="tnav-brand">LLD PREP</div>
+  <button class="tnav-btn active" onclick="filterAll()">All (9)</button>
+  <button class="tnav-btn beg" onclick="filterLevel('beginner')">🟢 Beginner (4)</button>
+  <button class="tnav-btn int" onclick="filterLevel('intermediate')">🟡 Intermediate (5)</button>
+  <button class="tnav-btn" onclick="scrollTo({top:0,behavior:'smooth'})">↑ Top</button>
+</nav>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="sb-section">Beginner Level</div>
+  <a class="beg-link" onclick="goTo('stack')"><span class="sb-dot dot-beg"></span>Stack with getMin() O(1)</a>
+  <a class="beg-link" onclick="goTo('lru')"><span class="sb-dot dot-beg"></span>LRU Cache</a>
+  <a class="beg-link" onclick="goTo('hashmap')"><span class="sb-dot dot-beg"></span>HashMap from Scratch</a>
+  <a class="beg-link" onclick="goTo('ratelimiter')"><span class="sb-dot dot-beg"></span>Rate Limiter</a>
+  <div class="sb-section">Intermediate Level</div>
+  <a class="int-link" onclick="goTo('parking')"><span class="sb-dot dot-int"></span>Parking Lot System</a>
+  <a class="int-link" onclick="goTo('library')"><span class="sb-dot dot-int"></span>Library Management</a>
+  <a class="int-link" onclick="goTo('shopping')"><span class="sb-dot dot-int"></span>Online Shopping Cart</a>
+  <a class="int-link" onclick="goTo('hotel')"><span class="sb-dot dot-int"></span>Hotel Booking System</a>
+  <a class="int-link" onclick="goTo('food')"><span class="sb-dot dot-int"></span>Food Delivery App</a>
+</aside>
+
+<!-- MAIN -->
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Interview Preparation</div>
+  <h1>LOW LEVEL<br/><span>DESIGN</span><br/>MASTERCLASS</h1>
+  <p>Complete interview prep — every problem explained with class diagrams, design patterns, code structure, and exhaustive Q&A. Own every LLD interview.</p>
+  <div class="hero-stats">
+    <div class="hstat"><span class="hstat-n">9</span><span class="hstat-l">Problems</span></div>
+    <div class="hstat"><span class="hstat-n">4</span><span class="hstat-l">Beginner</span></div>
+    <div class="hstat"><span class="hstat-n">5</span><span class="hstat-l">Intermediate</span></div>
+    <div class="hstat"><span class="hstat-n">60+</span><span class="hstat-l">Interview Q's</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ 01 STACK ═══════════════════ -->
+<div class="card visible" id="card-stack" data-level="beginner">
+<div class="card-header">
+  <div class="ch-meta">
+    <span class="ch-num">01</span>
+    <span class="level-badge lbeg">Beginner</span>
+    <span class="ptag">Stack</span><span class="ptag">Auxiliary Space</span>
+  </div>
+  <h2>Stack with getMin() in O(1)</h2>
+  <p class="ch-desc">Design a stack that supports push, pop, top, and retrieving the minimum element — all in O(1) time and without any additional data structures that inflate space complexity beyond O(n).</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'stack','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'stack','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'stack','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'stack','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="stack-explain">
+    <div class="stitle">Core Idea</div>
+    <p class="body">The naive approach — scanning all elements for minimum — is O(n). The key insight is to <strong>track the minimum at every stack level</strong> using a second auxiliary stack that stores the minimum seen so far at each push.</p>
+    <div class="box approach">
+      <span class="box-icon">💡</span>
+      <div><h5>The Trick</h5>
+      <p>Maintain two stacks: <strong>main stack</strong> (stores actual values) and <strong>min stack</strong> (stores the current minimum at each level). When you push 5,3,7,2 → min stack becomes 5,3,3,2. When you pop, pop both stacks. <code>getMin()</code> = top of min stack.</p></div>
+    </div>
+    <div class="stitle">Step-by-step Walkthrough</div>
+    <div class="diagram">
+      <div class="diag-title">Push sequence: 5 → 3 → 7 → 2 → 4</div>
+      Operation │ Main Stack    │ Min Stack     │ getMin()<br/>
+      ──────────┼───────────────┼───────────────┼─────────<br/>
+      push(5)   │ [5]           │ [5]           │ 5<br/>
+      push(3)   │ [5,3]         │ [5,3]         │ 3<br/>
+      push(7)   │ [5,3,7]       │ [5,3,3]       │ 3<br/>
+      push(2)   │ [5,3,7,2]     │ [5,3,3,2]     │ 2<br/>
+      push(4)   │ [5,3,7,2,4]   │ [5,3,3,2,2]   │ 2<br/>
+      pop()     │ [5,3,7,2]     │ [5,3,3,2]     │ 2<br/>
+      pop()     │ [5,3,7]       │ [5,3,3]       │ 3  ← restored!
+    </div>
+    <div class="stitle">Space Optimization (O(1) extra space variant)</div>
+    <p class="body">Store a <strong>single stack of pairs</strong> <code>(value, minSoFar)</code> — same time complexity, slightly different space approach. Alternative: encode min in the value using math tricks (only works for integers).</p>
+    <div class="box warn">
+      <span class="box-icon">⚠️</span>
+      <div><h5>Common Interview Trap</h5>
+      <p>The interviewer may ask: "Can you do it with O(1) extra space?" The mathematical encoding trick: push <code>2*val - min</code> when val ≤ min. This embeds the minimum info into the value itself. On pop: if top &lt; min, actual top = min, and new min = 2*min - top.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="stack-design">
+    <div class="stitle">Class Structure</div>
+    <div class="diagram">
+      <div class="diag-title">UML Class Diagram</div>
+      ┌──────────────────────────────────┐<br/>
+      │          MinStack                │<br/>
+      ├──────────────────────────────────┤<br/>
+      │ - mainStack: Stack&lt;Integer&gt;      │<br/>
+      │ - minStack:  Stack&lt;Integer&gt;      │<br/>
+      ├──────────────────────────────────┤<br/>
+      │ + push(val: int): void           │<br/>
+      │ + pop(): int                     │<br/>
+      │ + top(): int                     │<br/>
+      │ + getMin(): int                  │<br/>
+      │ + isEmpty(): boolean             │<br/>
+      └──────────────────────────────────┘
+    </div>
+    <div class="stitle">Design Patterns Used</div>
+    <p class="body">This is a pure <strong>data structure design</strong> problem. Pattern: <strong>Auxiliary Stack</strong> (shadow data structure). Concept: <strong>space-time trade-off</strong> — we spend O(n) extra space to buy O(1) time for getMin.</p>
+    <table class="qt">
+      <tr><th>Operation</th><th>Time Complexity</th><th>Space</th></tr>
+      <tr><td>push(val)</td><td>O(1)</td><td>O(1) per call</td></tr>
+      <tr><td>pop()</td><td>O(1)</td><td>–</td></tr>
+      <tr><td>top()</td><td>O(1)</td><td>–</td></tr>
+      <tr><td>getMin()</td><td>O(1)</td><td>–</td></tr>
+      <tr><td>Overall Space</td><td>–</td><td>O(n)</td></tr>
+    </table>
+  </div>
+
+  <div class="panel" id="stack-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — MinStack</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">import</span> java.util.Stack;
+
+<span class="k">class</span> <span class="cl">MinStack</span> {
+    <span class="k">private</span> Stack&lt;<span class="t">Integer</span>&gt; mainStack;
+    <span class="k">private</span> Stack&lt;<span class="t">Integer</span>&gt; minStack;
+
+    <span class="k">public</span> <span class="fn">MinStack</span>() {
+        mainStack = <span class="k">new</span> Stack&lt;&gt;();
+        minStack  = <span class="k">new</span> Stack&lt;&gt;();
+    }
+
+    <span class="k">public void</span> <span class="fn">push</span>(<span class="t">int</span> val) {
+        mainStack.push(val);
+        <span class="cm">// min stack: push val if empty or val ≤ current min</span>
+        <span class="k">if</span> (minStack.isEmpty() || val &lt;= minStack.peek()) {
+            minStack.push(val);
+        } <span class="k">else</span> {
+            minStack.push(minStack.peek()); <span class="cm">// duplicate current min</span>
+        }
+    }
+
+    <span class="k">public void</span> <span class="fn">pop</span>() {
+        <span class="k">if</span> (!mainStack.isEmpty()) {
+            mainStack.pop();
+            minStack.pop();
+        }
+    }
+
+    <span class="k">public int</span> <span class="fn">top</span>() { <span class="k">return</span> mainStack.peek(); }
+    <span class="k">public int</span> <span class="fn">getMin</span>() { <span class="k">return</span> minStack.peek(); }
+    <span class="k">public boolean</span> <span class="fn">isEmpty</span>() { <span class="k">return</span> mainStack.isEmpty(); }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="stack-qa">
+    <div class="stitle">All Possible Interview Questions</div>
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Why do we need an auxiliary min stack? Why not just track a single minimum variable?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>A single variable breaks when the current minimum is popped. If min=2 is at the top and gets popped, you have no way to know the previous minimum was 3. The min stack mirrors every push/pop, so min history is perfectly preserved.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Can you solve this with O(1) extra space (no second stack)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Yes — using the encoding trick: store <code>2*val - min</code> when pushing a new minimum. On pop, if stored value &lt; min, the actual value is min, and the previous min = 2*min - stored. Works for integers only. Risk: integer overflow for large values.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What happens if you call getMin() or pop() on an empty stack?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Should throw <code>EmptyStackException</code> or return a sentinel. Always add a guard check: <code>if (isEmpty()) throw new RuntimeException("Stack is empty")</code>. Interviewers look for defensive programming.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Can you extend this to getMax() in O(1) as well?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Yes — add a third <code>maxStack</code> with identical logic but track max instead of min. Each push appends <code>max(val, maxStack.peek())</code>.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What if duplicate minimums are pushed? E.g. push(2), push(2)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>If you only push to minStack when val &lt; current min (strict), then popping the first 2 would incorrectly remove 2 from minStack. Always use <code>val &lt;= minStack.peek()</code> (≤) to handle duplicates correctly.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 02 LRU ═══════════════════ -->
+<div class="card visible" id="card-lru" data-level="beginner">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">02</span><span class="level-badge lbeg">Beginner</span><span class="ptag">HashMap</span><span class="ptag">Doubly Linked List</span></div>
+  <h2>LRU Cache</h2>
+  <p class="ch-desc">Design a data structure that follows the Least Recently Used eviction policy. get() and put() must both run in O(1). Capacity is fixed at construction.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'lru','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'lru','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'lru','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'lru','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="lru-explain">
+    <div class="stitle">The Core Insight</div>
+    <p class="body">Two data structures combined: <strong>HashMap</strong> for O(1) key lookup + <strong>Doubly Linked List</strong> for O(1) insertion/deletion of nodes (to track recency order). The DLL is ordered by access time — most recent at head, least recent at tail.</p>
+    <div class="box approach">
+      <span class="box-icon">🔗</span>
+      <div><h5>Why Doubly Linked List?</h5>
+      <p>Removing a node from the middle of a singly linked list is O(n). With a DLL, each node has prev + next pointers, so removal is O(1) once you have the node reference (which HashMap gives you instantly).</p></div>
+    </div>
+    <div class="diagram">
+      <div class="diag-title">LRU with capacity=3 — get(1) makes 1 most recent</div>
+      Initial: HEAD ↔ [3] ↔ [2] ↔ [1] ↔ TAIL   (3 is LRU, 1 is MRU)<br/><br/>
+      get(1): move node 1 to front<br/>
+      After:  HEAD ↔ [1] ↔ [3] ↔ [2] ↔ TAIL<br/><br/>
+      put(4): capacity full → evict LRU (tail.prev = node 2)<br/>
+      After:  HEAD ↔ [4] ↔ [1] ↔ [3] ↔ TAIL   (2 evicted)
+    </div>
+    <p class="body">Use <strong>sentinel/dummy head and tail nodes</strong> — eliminates all null checks for edge cases (empty list, single element). Always add to front (after head), always evict from back (before tail).</p>
+  </div>
+
+  <div class="panel" id="lru-design">
+    <div class="diagram">
+      <div class="diag-title">Class Structure</div>
+      ┌──────────────────────────────────────┐<br/>
+      │              LRUCache                │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ - capacity: int                      │<br/>
+      │ - map: HashMap&lt;K, DLLNode&gt;           │<br/>
+      │ - head: DLLNode (dummy)              │<br/>
+      │ - tail: DLLNode (dummy)              │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + get(key): V                        │<br/>
+      │ + put(key, value): void              │<br/>
+      │ - addToFront(node): void             │<br/>
+      │ - removeNode(node): void             │<br/>
+      │ - evictLRU(): void                   │<br/>
+      └──────────────────────────────────────┘<br/>
+      <br/>
+      ┌──────────────────────────────────────┐<br/>
+      │              DLLNode                 │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + key: K                             │<br/>
+      │ + value: V                           │<br/>
+      │ + prev: DLLNode                      │<br/>
+      │ + next: DLLNode                      │<br/>
+      └──────────────────────────────────────┘
+    </div>
+    <div class="stitle">Pattern</div>
+    <p class="body">This is a classic <strong>composite data structure</strong> design. Java's <code>LinkedHashMap</code> implements this exact pattern — but you must implement it from scratch in interviews. The pattern: <strong>HashMap as index into DLL nodes</strong>.</p>
+  </div>
+
+  <div class="panel" id="lru-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — LRU Cache</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">class</span> <span class="cl">LRUCache</span> {
+    <span class="k">private class</span> <span class="cl">Node</span> {
+        <span class="t">int</span> key, val;
+        <span class="cl">Node</span> prev, next;
+        <span class="fn">Node</span>(<span class="t">int</span> k, <span class="t">int</span> v) { key = k; val = v; }
+    }
+
+    <span class="k">private int</span> capacity;
+    <span class="k">private</span> Map&lt;<span class="t">Integer</span>, <span class="cl">Node</span>&gt; map = <span class="k">new</span> HashMap&lt;&gt;();
+    <span class="k">private</span> <span class="cl">Node</span> head = <span class="k">new</span> <span class="fn">Node</span>(<span class="n">0</span>,<span class="n">0</span>); <span class="cm">// dummy head</span>
+    <span class="k">private</span> <span class="cl">Node</span> tail = <span class="k">new</span> <span class="fn">Node</span>(<span class="n">0</span>,<span class="n">0</span>); <span class="cm">// dummy tail</span>
+
+    <span class="k">public</span> <span class="fn">LRUCache</span>(<span class="t">int</span> capacity) {
+        <span class="k">this</span>.capacity = capacity;
+        head.next = tail; tail.prev = head;
+    }
+
+    <span class="k">public int</span> <span class="fn">get</span>(<span class="t">int</span> key) {
+        <span class="k">if</span> (!map.containsKey(key)) <span class="k">return</span> -<span class="n">1</span>;
+        <span class="cl">Node</span> node = map.get(key);
+        <span class="fn">remove</span>(node);
+        <span class="fn">addFront</span>(node);   <span class="cm">// mark as most recently used</span>
+        <span class="k">return</span> node.val;
+    }
+
+    <span class="k">public void</span> <span class="fn">put</span>(<span class="t">int</span> key, <span class="t">int</span> val) {
+        <span class="k">if</span> (map.containsKey(key)) <span class="fn">remove</span>(map.get(key));
+        <span class="k">if</span> (map.size() == capacity) {
+            <span class="cl">Node</span> lru = tail.prev;
+            <span class="fn">remove</span>(lru);
+            map.remove(lru.key);
+        }
+        <span class="cl">Node</span> node = <span class="k">new</span> <span class="fn">Node</span>(key, val);
+        <span class="fn">addFront</span>(node);
+        map.put(key, node);
+    }
+
+    <span class="k">private void</span> <span class="fn">addFront</span>(<span class="cl">Node</span> n) {
+        n.next = head.next; n.prev = head;
+        head.next.prev = n; head.next = n;
+    }
+    <span class="k">private void</span> <span class="fn">remove</span>(<span class="cl">Node</span> n) {
+        n.prev.next = n.next; n.next.prev = n.prev;
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="lru-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Why not use an array or ArrayList instead of DLL?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Array/ArrayList removal from the middle is O(n) due to shifting. DLL removal is O(1) because we just relink prev and next pointers. The HashMap gives us direct node access — no traversal needed.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Why store the key inside the DLL node?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>When evicting the LRU node (tail.prev), we must also remove it from the HashMap. To do that, we need the key. If we only store value in the node, we can't remove it from the map without an O(n) scan.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What is LFU Cache? How is it different from LRU?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>LFU evicts the <strong>Least Frequently Used</strong> item (lowest access count). Ties broken by recency. Requires: HashMap&lt;key,node&gt;, HashMap&lt;freq,DLL&gt;, and tracking minFreq. More complex than LRU but better for some workloads.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you make this thread-safe?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Use <code>synchronized</code> on get/put, or use <code>ReentrantReadWriteLock</code> (read lock for get, write lock for put). For high concurrency, use <code>ConcurrentHashMap</code> with segment locking or implement a concurrent version with striped locks.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What Java built-in can you use instead?</span><span class="qa-icon">+</span></div><div class="qa-a"><p><code>LinkedHashMap</code> with <code>accessOrder=true</code> and override <code>removeEldestEntry()</code>. But always mention you know the internals — interviewers want you to implement from scratch.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 03 HASHMAP ═══════════════════ -->
+<div class="card visible" id="card-hashmap" data-level="beginner">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">03</span><span class="level-badge lbeg">Beginner</span><span class="ptag">Hashing</span><span class="ptag">Chaining</span><span class="ptag">Open Addressing</span></div>
+  <h2>HashMap from Scratch</h2>
+  <p class="ch-desc">Design and implement a HashMap (key-value store) supporting put(), get(), remove() in O(1) average time. Handle collisions via separate chaining with dynamic resizing.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'hashmap','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'hashmap','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'hashmap','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'hashmap','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="hashmap-explain">
+    <div class="stitle">Core Components</div>
+    <ul class="bl">
+      <li><strong>Hash Function:</strong> Maps key to bucket index. Must be deterministic, uniform, and fast.</li>
+      <li><strong>Bucket Array:</strong> Array of linked lists (for chaining) or probe sequences.</li>
+      <li><strong>Load Factor:</strong> n/m (entries/buckets). Typically resize when λ &gt; 0.75.</li>
+      <li><strong>Collision Resolution:</strong> Separate Chaining (linked list per bucket) or Open Addressing (linear/quadratic probing, double hashing).</li>
+    </ul>
+    <div class="box approach">
+      <span class="box-icon">🔢</span>
+      <div><h5>Hash Function Design</h5>
+      <p>For integers: <code>index = key % capacity</code>. For strings: use polynomial rolling hash — <code>h = (h * 31 + char) % capacity</code>. Multiply by prime (31, 37) to distribute well. Always take modulo at the end.</p></div>
+    </div>
+    <div class="diagram">
+      <div class="diag-title">Separate Chaining — Array of Linked Lists</div>
+      Bucket[0]: → (key="cat", val=1) → null<br/>
+      Bucket[1]: → null<br/>
+      Bucket[2]: → (key="dog", val=2) → (key="ant", val=5) → null<br/>
+      Bucket[3]: → (key="fox", val=3) → null<br/>
+      ...<br/><br/>
+      "dog" and "ant" collide at bucket 2 → chained via linked list
+    </div>
+    <div class="stitle">Resizing / Rehashing</div>
+    <p class="body">When load factor exceeds threshold (0.75), create a new array of double size, then <strong>rehash all existing entries</strong> into the new array (because bucket indices change with new capacity). This is amortized O(1) per operation.</p>
+  </div>
+
+  <div class="panel" id="hashmap-design">
+    <div class="diagram">
+      <div class="diag-title">Class Diagram</div>
+      ┌──────────────────────────────────────┐<br/>
+      │           MyHashMap&lt;K,V&gt;             │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ - buckets: LinkedList&lt;Entry&gt;[]       │<br/>
+      │ - capacity: int                      │<br/>
+      │ - size: int                          │<br/>
+      │ - LOAD_FACTOR: float = 0.75          │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + put(key:K, val:V): void            │<br/>
+      │ + get(key:K): V                      │<br/>
+      │ + remove(key:K): V                   │<br/>
+      │ + containsKey(key:K): boolean        │<br/>
+      │ - hash(key:K): int                   │<br/>
+      │ - resize(): void                     │<br/>
+      └──────────────────────────────────────┘<br/>
+      ┌──────────────────────────────────────┐<br/>
+      │              Entry&lt;K,V&gt;              │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + key: K                             │<br/>
+      │ + value: V                           │<br/>
+      └──────────────────────────────────────┘
+    </div>
+    <div class="g2">
+      <div class="gc"><h5>Separate Chaining</h5><ul><li>Each bucket holds a linked list</li><li>Simple to implement</li><li>Works well even at high load</li><li>Java HashMap uses this (with tree at 8+ entries)</li></ul></div>
+      <div class="gc"><h5>Open Addressing</h5><ul><li>All entries stored in array itself</li><li>Better cache performance</li><li>Sensitive to load factor</li><li>Needs tombstone on delete</li></ul></div>
+    </div>
+  </div>
+
+  <div class="panel" id="hashmap-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — HashMap from Scratch</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">class</span> <span class="cl">MyHashMap</span>&lt;<span class="t">K</span>, <span class="t">V</span>&gt; {
+    <span class="k">private static class</span> <span class="cl">Entry</span>&lt;<span class="t">K</span>,<span class="t">V</span>&gt; {
+        <span class="t">K</span> key; <span class="t">V</span> val;
+        <span class="fn">Entry</span>(<span class="t">K</span> k, <span class="t">V</span> v) { key = k; val = v; }
+    }
+
+    <span class="k">private</span> LinkedList&lt;<span class="cl">Entry</span>&lt;<span class="t">K</span>,<span class="t">V</span>&gt;&gt;[] buckets;
+    <span class="k">private int</span> capacity = <span class="n">16</span>, size = <span class="n">0</span>;
+    <span class="k">private static final float</span> LF = <span class="n">0.75f</span>;
+
+    <span class="k">public</span> <span class="fn">MyHashMap</span>() { buckets = <span class="k">new</span> LinkedList[capacity]; }
+
+    <span class="k">private int</span> <span class="fn">hash</span>(<span class="t">K</span> key) {
+        <span class="k">return</span> (key.hashCode() &amp; 0x7fffffff) % capacity;
+    }
+
+    <span class="k">public void</span> <span class="fn">put</span>(<span class="t">K</span> key, <span class="t">V</span> val) {
+        <span class="k">int</span> idx = <span class="fn">hash</span>(key);
+        <span class="k">if</span> (buckets[idx] == <span class="k">null</span>) buckets[idx] = <span class="k">new</span> LinkedList&lt;&gt;();
+        <span class="k">for</span> (<span class="cl">Entry</span>&lt;<span class="t">K</span>,<span class="t">V</span>&gt; e : buckets[idx]) {
+            <span class="k">if</span> (e.key.equals(key)) { e.val = val; <span class="k">return</span>; } <span class="cm">// update</span>
+        }
+        buckets[idx].add(<span class="k">new</span> <span class="fn">Entry</span>&lt;&gt;(key, val));
+        size++;
+        <span class="k">if</span> ((<span class="t">float</span>) size / capacity &gt; LF) <span class="fn">resize</span>();
+    }
+
+    <span class="k">public</span> <span class="t">V</span> <span class="fn">get</span>(<span class="t">K</span> key) {
+        <span class="k">int</span> idx = <span class="fn">hash</span>(key);
+        <span class="k">if</span> (buckets[idx] == <span class="k">null</span>) <span class="k">return null</span>;
+        <span class="k">for</span> (<span class="cl">Entry</span>&lt;<span class="t">K</span>,<span class="t">V</span>&gt; e : buckets[idx])
+            <span class="k">if</span> (e.key.equals(key)) <span class="k">return</span> e.val;
+        <span class="k">return null</span>;
+    }
+
+    <span class="k">private void</span> <span class="fn">resize</span>() {
+        LinkedList&lt;<span class="cl">Entry</span>&lt;<span class="t">K</span>,<span class="t">V</span>&gt;&gt;[] old = buckets;
+        capacity *= <span class="n">2</span>;
+        buckets = <span class="k">new</span> LinkedList[capacity]; size = <span class="n">0</span>;
+        <span class="k">for</span> (<span class="k">var</span> bucket : old)
+            <span class="k">if</span> (bucket != <span class="k">null</span>)
+                <span class="k">for</span> (<span class="cl">Entry</span>&lt;<span class="t">K</span>,<span class="t">V</span>&gt; e : bucket) <span class="fn">put</span>(e.key, e.val);
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="hashmap-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What is the difference between hashCode() and equals() and why must they be consistent?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>If two objects are equal (equals() = true), they MUST have the same hashCode. Otherwise, get() may hash to a different bucket than put() and never find the key. Java contract: <em>equal objects must have equal hash codes</em>.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Why does Java's HashMap use TreeMap (red-black tree) after 8 entries per bucket?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>In worst case with a bad hash function (all keys map to same bucket), a linked list gives O(n) lookup. After 8 entries, Java converts the bucket to a red-black tree — O(log n) worst case. Converts back to list when size drops below 6.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Why 0.75 as default load factor? Why not 1.0?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>At load factor 1.0, collisions become frequent and chains grow long. 0.75 is a sweet spot: low enough that most buckets have 0 or 1 entry (O(1) lookup), high enough that memory isn't wasted. Higher LF = more memory efficient but slower; lower LF = faster but wasteful.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle null keys?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Java HashMap allows one null key, always stored in bucket 0. In our implementation, add a null key check: <code>if (key == null) return 0 as bucket index</code>. Compare with <code>key == null</code> instead of <code>key.equals()</code>.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 04 RATE LIMITER ═══════════════════ -->
+<div class="card visible" id="card-ratelimiter" data-level="beginner">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">04</span><span class="level-badge lbeg">Beginner</span><span class="ptag">Token Bucket</span><span class="ptag">Leaky Bucket</span><span class="ptag">Sliding Window</span></div>
+  <h2>Rate Limiter</h2>
+  <p class="ch-desc">Design a rate limiter that controls how many requests a user/IP can make in a time window. Implement Token Bucket and Leaky Bucket algorithms, and discuss all approaches.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'ratelimiter','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'ratelimiter','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'ratelimiter','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'ratelimiter','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="ratelimiter-explain">
+    <div class="stitle">All 4 Rate Limiting Algorithms</div>
+    <table class="qt">
+      <tr><th>Algorithm</th><th>How it works</th><th>Pros</th><th>Cons</th></tr>
+      <tr><td>Fixed Window Counter</td><td>Count requests per fixed time window (e.g., 0-60s, 60-120s)</td><td>Simple, memory efficient</td><td>Boundary burst: 2× limit at window edges</td></tr>
+      <tr><td>Sliding Window Log</td><td>Log each request timestamp; count in rolling window</td><td>Accurate, no boundary issues</td><td>High memory (stores all timestamps)</td></tr>
+      <tr><td>Sliding Window Counter</td><td>Weighted average of current + previous window counts</td><td>Memory efficient + accurate</td><td>Approximate (not exact)</td></tr>
+      <tr><td>Token Bucket</td><td>Bucket holds tokens; request consumes token; tokens refill at constant rate</td><td>Allows bursting, smooth average</td><td>Race conditions in distributed</td></tr>
+      <tr><td>Leaky Bucket</td><td>Requests enter queue; processed at constant rate; queue overflows = reject</td><td>Smooth, no bursting</td><td>Queue delay; bursty traffic lost</td></tr>
+    </table>
+    <div class="box approach">
+      <span class="box-icon">🪣</span>
+      <div><h5>Token Bucket — Most Asked</h5>
+      <p>Bucket has max capacity (e.g., 10 tokens). Tokens added at rate R (e.g., 1/sec). Each request consumes 1 token. If tokens available → allow; else → reject. Supports bursting up to bucket capacity. Used by AWS API Gateway, Stripe, GitHub.</p></div>
+    </div>
+    <div class="diagram" style="margin-bottom: 24px;">
+      <div class="diag-title">Token Bucket Behaviour</div>
+      Capacity=5, refill=1 token/sec<br/><br/>
+      t=0s:  tokens=5, burst of 5 requests → all allowed, tokens=0<br/>
+      t=0s:  6th request → rejected (no tokens)<br/>
+      t=1s:  1 token refilled → 1 request allowed<br/>
+      t=5s:  5 tokens refilled → another burst of 5 allowed
+    </div>
+    
+    <div class="box info">
+      <span class="box-icon">💧</span>
+      <div><h5>Leaky Bucket</h5>
+      <p>The Leaky Bucket algorithm is like a funnel. Regardless of how fast you pour water (requests) in, it leaks (processes) at a constant, steady rate. If the funnel is full, new requests are dropped. Good for downstream systems that can't handle spikes.</p></div>
+    </div>
+    
+    <div class="box tip">
+      <span class="box-icon">⏱️</span>
+      <div><h5>Sliding Window Log</h5>
+      <p>The most accurate method (but memory-intensive). It tracks the exact timestamp of every request in a sorted list. When a new request comes in, it removes all timestamps older than the window (e.g., 1 min) and checks if the remaining count is within the limit. Needs synchronization on the queue to protect from concurrent modifications per user.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="ratelimiter-design">
+    <div class="diagram">
+      <div class="diag-title">Class Diagram</div>
+      ┌──────────────────────────────────────┐<br/>
+      │          &lt;&lt;interface&gt;&gt;               │<br/>
+      │            RateLimiter               │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + allowRequest(userId: String): bool │<br/>
+      └─────────────┬────────────────────────┘<br/>
+                    │ implements<br/>
+      ┌─────────────┴────────────────────────┐<br/>
+      │         TokenBucketLimiter           │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ - buckets: Map&lt;String, Bucket&gt;       │<br/>
+      │ - capacity: int                      │<br/>
+      │ - refillRate: double (tokens/sec)    │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + allowRequest(userId): boolean      │<br/>
+      └──────────────────────────────────────┘<br/>
+      ┌──────────────────────────────────────┐<br/>
+      │               Bucket                 │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ - tokens: double                     │<br/>
+      │ - lastRefillTime: long               │<br/>
+      ├──────────────────────────────────────┤<br/>
+      │ + refill(): void                     │<br/>
+      │ + tryConsume(): boolean              │<br/>
+      └──────────────────────────────────────┘
+    </div>
+  </div>
+
+  <div class="panel" id="ratelimiter-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Token Bucket Rate Limiter</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">import</span> java.util.Map;
+<span class="k">import</span> java.util.concurrent.ConcurrentHashMap;
+
+<span class="k">public class</span> <span class="cl">RateLimiter</span> {
+    <span class="cm">// Maps each user to their own private bucket</span>
+    <span class="k">private final</span> Map&lt;<span class="t">String</span>, <span class="cl">TokenBucket</span>&gt; userBuckets = <span class="k">new</span> ConcurrentHashMap&lt;&gt;();
+    
+    <span class="k">private final int</span> capacity;
+    <span class="k">private final double</span> refillRate;
+
+    <span class="k">public</span> <span class="fn">RateLimiter</span>(<span class="t">int</span> capacity, <span class="t">double</span> refillRate) {
+        <span class="k">this</span>.capacity = capacity;
+        <span class="k">this</span>.refillRate = refillRate;
+    }
+
+    <span class="k">public boolean</span> <span class="fn">allowRequest</span>(<span class="t">String</span> userId) {
+        <span class="cm">// Atomic: ensures only one bucket is ever created per user</span>
+        userBuckets.putIfAbsent(userId, <span class="k">new</span> <span class="cl">TokenBucket</span>(capacity, refillRate));
+        
+        <span class="k">return</span> userBuckets.get(userId).allowRequest();
+    }
+
+    <span class="cm">// Inner class to handle individual user logic</span>
+    <span class="k">private static class</span> <span class="cl">TokenBucket</span> {
+        <span class="k">private final int</span> capacity;
+        <span class="k">private final double</span> refillRate;
+        <span class="k">private double</span> tokens;
+        <span class="k">private long</span> lastRefillTimestamp;
+
+        <span class="k">public</span> <span class="fn">TokenBucket</span>(<span class="t">int</span> capacity, <span class="t">double</span> refillRate) {
+            <span class="k">this</span>.capacity = capacity;
+            <span class="k">this</span>.refillRate = refillRate;
+            <span class="k">this</span>.tokens = capacity;
+            <span class="k">this</span>.lastRefillTimestamp = System.currentTimeMillis();
+        }
+
+        <span class="cm">// 'synchronized' ensures that multiple threads for the SAME user </span>
+        <span class="cm">// don't update the same bucket at once.</span>
+        <span class="k">public synchronized boolean</span> <span class="fn">allowRequest</span>() {
+            <span class="fn">refill</span>();
+            <span class="k">if</span> (tokens &gt;= <span class="n">1.0</span>) {
+                tokens -= <span class="n">1.0</span>;
+                <span class="k">return true</span>;
+            }
+            <span class="k">return false</span>;
+        }
+
+        <span class="k">private void</span> <span class="fn">refill</span>() {
+            <span class="t">long</span> now = System.currentTimeMillis();
+            <span class="t">double</span> deltaSeconds = (now - lastRefillTimestamp) / <span class="n">1000.0</span>;
+            <span class="t">double</span> tokensToAdd = deltaSeconds * refillRate;
+            
+            tokens = Math.min(capacity, tokens + tokensToAdd);
+            lastRefillTimestamp = now;
+        }
+    }
+}</pre></div>
+  </div>
+  
+  <div class="panel" id="ratelimiter-qa">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Leaky Bucket Rate Limiter</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">import</span> java.util.Map;
+<span class="k">import</span> java.util.concurrent.ConcurrentHashMap;
+
+<span class="k">public class</span> <span class="cl">LeakyBucketRateLimiter</span> {
+    <span class="k">private final</span> Map&lt;<span class="t">String</span>, <span class="cl">LeakyBucket</span>&gt; userBuckets = <span class="k">new</span> ConcurrentHashMap&lt;&gt;();
+    <span class="k">private final int</span> capacity;
+    <span class="k">private final double</span> leakRatePerSecond;
+
+    <span class="k">public</span> <span class="fn">LeakyBucketRateLimiter</span>(<span class="t">int</span> capacity, <span class="t">double</span> leakRatePerSecond) {
+        <span class="k">this</span>.capacity = capacity;
+        <span class="k">this</span>.leakRatePerSecond = leakRatePerSecond;
+    }
+
+    <span class="k">public boolean</span> <span class="fn">allowRequest</span>(<span class="t">String</span> userId) {
+        userBuckets.putIfAbsent(userId, <span class="k">new</span> <span class="cl">LeakyBucket</span>(capacity, leakRatePerSecond));
+        <span class="k">return</span> userBuckets.get(userId).tryConsume();
+    }
+
+    <span class="k">private static class</span> <span class="cl">LeakyBucket</span> {
+        <span class="k">private final int</span> capacity;
+        <span class="k">private final double</span> leakRatePerSecond;
+        <span class="k">private double</span> currentWater = <span class="n">0</span>;
+        <span class="k">private long</span> lastLeakTimestamp;
+
+        <span class="k">public</span> <span class="fn">LeakyBucket</span>(<span class="t">int</span> capacity, <span class="t">double</span> leakRatePerSecond) {
+            <span class="k">this</span>.capacity = capacity;
+            <span class="k">this</span>.leakRatePerSecond = leakRatePerSecond;
+            <span class="k">this</span>.lastLeakTimestamp = System.currentTimeMillis();
+        }
+
+        <span class="k">public synchronized boolean</span> <span class="fn">tryConsume</span>() {
+            <span class="fn">leak</span>();
+            <span class="k">if</span> (currentWater &lt; capacity) {
+                currentWater++;
+                <span class="k">return true</span>;
+            }
+            <span class="k">return false</span>;
+        }
+
+        <span class="k">private void</span> <span class="fn">leak</span>() {
+            <span class="t">long</span> now = System.currentTimeMillis();
+            <span class="t">double</span> deltaSeconds = (now - lastLeakTimestamp) / <span class="n">1000.0</span>;
+            <span class="t">double</span> leakedAmount = deltaSeconds * leakRatePerSecond;
+
+            currentWater = Math.max(<span class="n">0</span>, currentWater - leakedAmount);
+            lastLeakTimestamp = now;
+        }
+    }
+}</pre></div>
+
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Sliding Window Log Rate Limiter</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">import</span> java.util.LinkedList;
+<span class="k">import</span> java.util.Map;
+<span class="k">import</span> java.util.Queue;
+<span class="k">import</span> java.util.concurrent.ConcurrentHashMap;
+
+<span class="k">public class</span> <span class="cl">SlidingWindowRateLimiter</span> {
+    <span class="k">private final</span> Map&lt;<span class="t">String</span>, Queue&lt;<span class="t">Long</span>&gt;&gt; userWindows = <span class="k">new</span> ConcurrentHashMap&lt;&gt;();
+    <span class="k">private final int</span> maxRequests;
+    <span class="k">private final long</span> windowSizeMillis;
+
+    <span class="k">public</span> <span class="fn">SlidingWindowRateLimiter</span>(<span class="t">int</span> maxRequests, <span class="t">long</span> windowSizeMillis) {
+        <span class="k">this</span>.maxRequests = maxRequests;
+        <span class="k">this</span>.windowSizeMillis = windowSizeMillis;
+    }
+
+    <span class="k">public boolean</span> <span class="fn">allowRequest</span>(<span class="t">String</span> userId) {
+        <span class="cm">// Ensure the user has a window log</span>
+        userWindows.putIfAbsent(userId, <span class="k">new</span> LinkedList&lt;&gt;());
+        Queue&lt;<span class="t">Long</span>&gt; timestamps = userWindows.get(userId);
+
+        <span class="k">synchronized</span> (timestamps) {
+            <span class="t">long</span> currentTime = System.currentTimeMillis();
+            <span class="t">long</span> windowStart = currentTime - windowSizeMillis;
+
+            <span class="cm">// 1. Remove timestamps that are outside the sliding window</span>
+            <span class="k">while</span> (!timestamps.isEmpty() &amp;&amp; timestamps.peek() &lt; windowStart) {
+                timestamps.poll();
+            }
+
+            <span class="cm">// 2. Check if we have room in the current window</span>
+            <span class="k">if</span> (timestamps.size() &lt; maxRequests) {
+                timestamps.add(currentTime);
+                <span class="k">return true</span>;
+            }
+
+            <span class="k">return false</span>;
+        }
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="ratelimiter-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you implement a rate limiter in a distributed system (multiple servers)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Use a <strong>centralized store like Redis</strong>. Redis atomic operations (INCR, EXPIRE) or Redis scripts (Lua) ensure consistency. Use Redis's <code>SETNX</code> + <code>EXPIRE</code> for fixed window, or sorted sets (ZADD/ZCOUNT) for sliding window. Redis single-threaded model prevents race conditions.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What is the "boundary burst" problem in Fixed Window Counter?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>At 00:59 a user sends 100 requests (allowed) and at 01:01 sends another 100 (new window, allowed). In 2 seconds, they sent 200 requests — double the limit. Sliding window algorithms solve this by using a rolling time window.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">Token Bucket vs Leaky Bucket — when to use which?</span><span class="qa-icon">+</span></div><div class="qa-a"><p><strong>Token Bucket</strong>: allows controlled bursting (e.g., API allows burst of 10 requests then steady 1/sec). Best for user-facing APIs. <strong>Leaky Bucket</strong>: enforces strictly constant output rate (e.g., network traffic shaping, preventing server overload). Best when downstream can't handle any bursting.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you rate limit by different dimensions (per user, per IP, per endpoint)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Use a composite key: <code>userId:endpoint</code>, <code>ip:endpoint</code>, or just <code>userId</code>. Each combination gets its own bucket. You can apply multiple limiters in chain — e.g., check both IP-level and user-level limits before allowing a request.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 05 PARKING LOT ═══════════════════ -->
+<div class="card visible" id="card-parking" data-level="intermediate">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">05</span><span class="level-badge lint">Intermediate</span><span class="ptag">OOP</span><span class="ptag">Strategy</span><span class="ptag">Factory</span><span class="ptag">Observer</span></div>
+  <h2>Parking Lot System</h2>
+  <p class="ch-desc">Design a multi-floor parking lot with different vehicle types, spot types, entry/exit management, fee calculation, and real-time spot availability tracking.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'parking','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'parking','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'parking','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'parking','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="parking-explain">
+    <div class="stitle">Requirements Gathering (Say This First!)</div>
+    <ul class="bl">
+      <li><strong>Functional:</strong> Park/unpark vehicles, assign nearest available spot, calculate fees, display availability, support multiple floors.</li>
+      <li><strong>Vehicle Types:</strong> Motorcycle, Car, Bus/Truck → different spot sizes.</li>
+      <li><strong>Spot Types:</strong> Small (motorcycle), Medium (car), Large (bus).</li>
+      <li><strong>Fee Model:</strong> Hourly rate per vehicle type.</li>
+      <li><strong>Non-Functional:</strong> Thread-safe for concurrent entry/exit, scalable to thousands of spots.</li>
+    </ul>
+    <div class="box approach">
+      <span class="box-icon">🅿️</span>
+      <div><h5>Key Design Decisions</h5>
+      <p><strong>Strategy Pattern</strong> for fee calculation (different pricing per vehicle type). <strong>Factory Pattern</strong> to create vehicles. <strong>Observer Pattern</strong> to notify when spots become available. <strong>Singleton</strong> for ParkingLot itself.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="parking-design">
+    <div class="diagram">
+      <div class="diag-title">Class Diagram</div>
+      ParkingLot (Singleton)<br/>
+      &nbsp;├── floors: List&lt;ParkingFloor&gt;<br/>
+      &nbsp;└── entryPanels, exitPanels<br/><br/>
+      ParkingFloor<br/>
+      &nbsp;└── spots: List&lt;ParkingSpot&gt;<br/><br/>
+      ParkingSpot (abstract)<br/>
+      &nbsp;├── CompactSpot<br/>
+      &nbsp;├── LargeSpot<br/>
+      &nbsp;└── MotorcycleSpot<br/><br/>
+      Vehicle (abstract)<br/>
+      &nbsp;├── Car<br/>
+      &nbsp;├── Motorcycle<br/>
+      &nbsp;└── Truck<br/><br/>
+      &lt;&lt;interface&gt;&gt; FeeStrategy<br/>
+      &nbsp;├── HourlyFeeStrategy<br/>
+      &nbsp;└── FlatRateFeeStrategy<br/><br/>
+      ParkingTicket<br/>
+      &nbsp;├── ticketId, vehicleId<br/>
+      &nbsp;├── entryTime, exitTime<br/>
+      &nbsp;└── spotAssigned
+    </div>
+    <div class="g2">
+      <div class="gc"><h5>Patterns Used</h5><ul><li>Singleton — ParkingLot</li><li>Strategy — FeeCalculation</li><li>Factory — VehicleFactory</li><li>Observer — SpotAvailability</li><li>State — Spot (Free/Occupied)</li></ul></div>
+      <div class="gc"><h5>Thread Safety</h5><ul><li>synchronized on parkVehicle()</li><li>ReentrantLock per spot</li><li>Atomic counters for availability</li><li>ConcurrentHashMap for active tickets</li></ul></div>
+    </div>
+  </div>
+
+  <div class="panel" id="parking-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Core Classes</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">enum</span> <span class="cl">VehicleType</span> { MOTORCYCLE, CAR, TRUCK }
+<span class="k">enum</span> <span class="cl">SpotType</span> { SMALL, MEDIUM, LARGE }
+
+<span class="k">abstract class</span> <span class="cl">Vehicle</span> {
+    <span class="k">protected</span> <span class="t">String</span> licenseNo;
+    <span class="k">protected</span> <span class="cl">VehicleType</span> type;
+    <span class="fn">Vehicle</span>(<span class="t">String</span> plate, <span class="cl">VehicleType</span> t) { licenseNo=plate; type=t; }
+}
+<span class="k">class</span> <span class="cl">Car</span> <span class="k">extends</span> <span class="cl">Vehicle</span> {
+    <span class="fn">Car</span>(<span class="t">String</span> p) { <span class="k">super</span>(p, <span class="cl">VehicleType</span>.CAR); }
+}
+
+<span class="k">abstract class</span> <span class="cl">ParkingSpot</span> {
+    <span class="k">protected int</span> spotId;
+    <span class="k">protected boolean</span> isFree = <span class="k">true</span>;
+    <span class="k">protected</span> <span class="cl">Vehicle</span> parkedVehicle;
+    <span class="k">abstract boolean</span> <span class="fn">canFitVehicle</span>(<span class="cl">Vehicle</span> v);
+
+    <span class="k">public synchronized boolean</span> <span class="fn">parkVehicle</span>(<span class="cl">Vehicle</span> v) {
+        <span class="k">if</span> (isFree &amp;&amp; <span class="fn">canFitVehicle</span>(v)) {
+            parkedVehicle = v; isFree = <span class="k">false</span>;
+            <span class="k">return true</span>;
+        }
+        <span class="k">return false</span>;
+    }
+    <span class="k">public synchronized void</span> <span class="fn">removeVehicle</span>() {
+        parkedVehicle = <span class="k">null</span>; isFree = <span class="k">true</span>;
+    }
+}
+
+<span class="k">interface</span> <span class="cl">FeeStrategy</span> {
+    <span class="t">double</span> <span class="fn">calculateFee</span>(<span class="t">long</span> durationMinutes, <span class="cl">VehicleType</span> type);
+}
+
+<span class="k">class</span> <span class="cl">HourlyFeeStrategy</span> <span class="k">implements</span> <span class="cl">FeeStrategy</span> {
+    <span class="k">public double</span> <span class="fn">calculateFee</span>(<span class="t">long</span> mins, <span class="cl">VehicleType</span> type) {
+        <span class="t">double</span> rate = <span class="k">switch</span> (type) {
+            <span class="k">case</span> MOTORCYCLE -&gt; <span class="n">20.0</span>;
+            <span class="k">case</span> CAR        -&gt; <span class="n">40.0</span>;
+            <span class="k">case</span> TRUCK      -&gt; <span class="n">80.0</span>;
+        };
+        <span class="k">return</span> Math.ceil(mins / <span class="n">60.0</span>) * rate;
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="parking-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you find the nearest available spot efficiently?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Maintain a <strong>priority queue (min-heap)</strong> per floor keyed by spot number. When a spot is freed, add to heap. When parking, poll the heap for nearest spot. This gives O(log n) park/unpark with O(1) nearest spot access. Alternatively, use a simple counter per type per floor for O(1) availability check.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle a car fitting in a large spot when medium spots are full?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Define a spot-compatibility matrix: Motorcycle can use Small/Medium/Large; Car can use Medium/Large; Truck can only use Large. Try spots in priority order — first try the "right" size, then overflow to larger spots. Mark overflow separately for billing.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you add a monthly pass feature?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Create a <code>MembershipStrategy</code> implementing <code>FeeStrategy</code>. Members have a <code>Membership</code> object with expiry date. Check membership at exit: if valid and within period, return 0 fee or discounted fee. Store membership in a <code>Map&lt;vehicleId, Membership&gt;</code>.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you display real-time availability on a display board?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Use the <strong>Observer pattern</strong>. <code>ParkingLot</code> is the Subject. <code>DisplayBoard</code> is the Observer. When a spot changes state, ParkingLot notifies all registered observers. DisplayBoard updates its counts. In distributed systems, use event streaming (Kafka topic per floor).</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">What if two cars try to take the last spot simultaneously?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>The <code>parkVehicle()</code> method must be <code>synchronized</code> at the spot level. Use <code>ReentrantLock</code> per spot for finer granularity (avoid locking entire floor). Or use <code>CAS (Compare-And-Set)</code> on an atomic <code>isFree</code> boolean.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 06 LIBRARY ═══════════════════ -->
+<div class="card visible" id="card-library" data-level="intermediate">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">06</span><span class="level-badge lint">Intermediate</span><span class="ptag">OOP</span><span class="ptag">Search</span><span class="ptag">State Machine</span></div>
+  <h2>Library Management System</h2>
+  <p class="ch-desc">Design a library system supporting book catalog management, member registration, book lending/return, reservation queue, fine calculation, and book search.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'library','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'library','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'library','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'library','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="library-explain">
+    <div class="stitle">Requirements</div>
+    <ul class="bl">
+      <li><strong>Catalog:</strong> Search books by title, author, ISBN, genre.</li>
+      <li><strong>Book vs BookItem:</strong> A Book is the logical entity; BookItem is a physical copy (multiple copies per book).</li>
+      <li><strong>Lending:</strong> Member borrows BookItem; due date set; overdue fine calculated.</li>
+      <li><strong>Reservation:</strong> If all copies checked out, member joins waitlist queue.</li>
+      <li><strong>Roles:</strong> Librarian (admin: add/remove books), Member (borrow/return/reserve).</li>
+    </ul>
+    <div class="box approach">
+      <span class="box-icon">📚</span>
+      <div><h5>Book vs BookItem — Critical Distinction</h5>
+      <p><strong>Book</strong> holds metadata: title, author, ISBN, genre. <strong>BookItem</strong> is a physical copy with its own barcode, shelf location, and current status (Available/Loaned/Reserved/Lost). One Book can have many BookItems. This is the most common interview mistake — conflating the two.</p></div>
+    </div>
+    <div class="diagram">
+      <div class="diag-title">BookItem State Machine</div>
+      [AVAILABLE] → borrow()   → [LOANED]<br/>
+      [LOANED]    → return()   → [AVAILABLE]<br/>
+      [AVAILABLE] → reserve()  → [RESERVED]<br/>
+      [RESERVED]  → checkout() → [LOANED]<br/>
+      [LOANED]    → report()   → [LOST]<br/>
+      [LOST]      → pay fine   → [AVAILABLE]
+    </div>
+  </div>
+
+  <div class="panel" id="library-design">
+    <div class="diagram">
+      <div class="diag-title">Class Hierarchy</div>
+      Account (abstract)<br/>
+      &nbsp;├── Member  (borrow/return/reserve/pay fine)<br/>
+      &nbsp;└── Librarian  (add/remove books, manage catalog)<br/><br/>
+      Book<br/>
+      &nbsp;└── BookItem (1..* per Book)<br/>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── status: BookStatus enum<br/><br/>
+      BookLending<br/>
+      &nbsp;├── member, bookItem<br/>
+      &nbsp;├── issueDate, dueDate, returnDate<br/>
+      &nbsp;└── calculateFine(): double<br/><br/>
+      BookReservation<br/>
+      &nbsp;├── member, book (waiting for any copy)<br/>
+      &nbsp;└── reservationQueue: Queue&lt;Member&gt; per Book<br/><br/>
+      Library (Singleton)<br/>
+      &nbsp;├── catalog: BookCatalog<br/>
+      &nbsp;└── members: Map&lt;memberId, Member&gt;
+    </div>
+    <div class="g2">
+      <div class="gc"><h5>Search Design</h5><p>Use <code>Map&lt;String, List&lt;Book&gt;&gt;</code> indexed by title, author, ISBN, category. For production: Elasticsearch/Solr with inverted index. Support fuzzy search and autocomplete.</p></div>
+      <div class="gc"><h5>Fine Calculation</h5><p>Fine = (returnDate - dueDate).days × finePerDay. Implement as a Strategy: <code>FineStrategy</code> with <code>HourlyFine</code>, <code>DailyFine</code>, <code>TieredFine</code> implementations.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="library-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Core Classes</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">enum</span> <span class="cl">BookStatus</span> { AVAILABLE, LOANED, RESERVED, LOST }
+
+<span class="k">class</span> <span class="cl">Book</span> {
+    <span class="k">private</span> <span class="t">String</span> isbn, title, author, genre;
+    <span class="k">private</span> List&lt;<span class="cl">BookItem</span>&gt; copies = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">private</span> Queue&lt;<span class="t">String</span>&gt; reservationQueue = <span class="k">new</span> LinkedList&lt;&gt;();
+
+    <span class="k">public</span> <span class="cl">BookItem</span> <span class="fn">getAvailableCopy</span>() {
+        <span class="k">return</span> copies.stream()
+            .filter(c -&gt; c.getStatus() == <span class="cl">BookStatus</span>.AVAILABLE)
+            .findFirst().orElse(<span class="k">null</span>);
+    }
+}
+
+<span class="k">class</span> <span class="cl">BookItem</span> {
+    <span class="k">private</span> <span class="t">String</span> barcode;
+    <span class="k">private</span> <span class="cl">BookStatus</span> status = <span class="cl">BookStatus</span>.AVAILABLE;
+    <span class="k">private</span> <span class="cl">Book</span> book;
+
+    <span class="k">public boolean</span> <span class="fn">checkout</span>(<span class="cl">Member</span> member) {
+        <span class="k">if</span> (status != <span class="cl">BookStatus</span>.AVAILABLE) <span class="k">return false</span>;
+        status = <span class="cl">BookStatus</span>.LOANED;
+        <span class="k">return true</span>;
+    }
+}
+
+<span class="k">class</span> <span class="cl">BookLending</span> {
+    <span class="k">private</span> <span class="cl">BookItem</span> item;
+    <span class="k">private</span> <span class="cl">Member</span> member;
+    <span class="k">private</span> LocalDate dueDate;
+    <span class="k">private static final double</span> FINE_PER_DAY = <span class="n">2.0</span>;
+
+    <span class="k">public double</span> <span class="fn">calculateFine</span>() {
+        <span class="t">long</span> overdueDays = ChronoUnit.DAYS
+            .between(dueDate, LocalDate.now());
+        <span class="k">return</span> overdueDays &gt; <span class="n">0</span> ? overdueDays * FINE_PER_DAY : <span class="n">0</span>;
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="library-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How does the reservation system work when a book is returned?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Each Book has a <code>Queue&lt;Member&gt;</code> reservation queue. On return: check if queue is non-empty. If so, dequeue first member, set BookItem status to RESERVED, send notification (Observer pattern) to that member. They have 24 hours to check out before moving to next in queue.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you implement the search functionality efficiently?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>In-memory: multiple HashMaps indexed by different attributes (titleIndex, authorIndex, isbnIndex). Search by title: <code>titleIndex.getOrDefault(title.toLowerCase(), emptyList)</code>. For production: use Elasticsearch with inverted index supporting fuzzy search, relevance ranking, autocomplete.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">A member has 3 active loans and tries to borrow a 4th. How do you handle it?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Each Member has a <code>maxBooksAllowed</code> limit (e.g., 3). On checkout, validate: <code>if (member.getActiveLoans().size() >= maxBooksAllowed) throw new BorrowLimitExceedException()</code>. Librarians can have different (or no) limits.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you model different types of library items (Books, Magazines, DVDs)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Create an abstract <code>LibraryItem</code> class with common properties (id, title, status). Extend to <code>Book</code>, <code>Magazine</code>, <code>DVD</code>. Similarly abstract <code>LibraryItemCopy</code> (physical instances). Each subclass can override <code>getLoanDurationDays()</code>, <code>canBeReserved()</code> etc.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 07 SHOPPING CART ═══════════════════ -->
+<div class="card visible" id="card-shopping" data-level="intermediate">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">07</span><span class="level-badge lint">Intermediate</span><span class="ptag">Decorator</span><span class="ptag">Strategy</span><span class="ptag">Command</span></div>
+  <h2>Online Shopping Cart</h2>
+  <p class="ch-desc">Design an e-commerce shopping cart system with product catalog, cart management, pricing/discount engine, inventory management, and order placement.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'shopping','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'shopping','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'shopping','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'shopping','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="shopping-explain">
+    <div class="stitle">Core Components</div>
+    <ul class="bl">
+      <li><strong>Product Catalog:</strong> Products with categories, SKUs, prices, inventory counts.</li>
+      <li><strong>Cart:</strong> Per-user/per-session list of CartItems. Supports add/remove/update quantity.</li>
+      <li><strong>Pricing Engine:</strong> Apply discounts (coupon, bulk, seasonal) — use Decorator or Strategy.</li>
+      <li><strong>Inventory:</strong> Reserve stock on add-to-cart; deduct on order placement; release on cart expiry.</li>
+      <li><strong>Order:</strong> Snapshot of cart at checkout; immutable after placement.</li>
+    </ul>
+    <div class="box approach">
+      <span class="box-icon">🛒</span>
+      <div><h5>Key Insight: Cart vs Order</h5>
+      <p>A <strong>Cart</strong> is mutable and temporary (items can be added/removed, prices can change). An <strong>Order</strong> is an immutable snapshot of the cart at checkout time — it must preserve the exact prices paid, even if product prices change later.</p></div>
+    </div>
+    <div class="box warn">
+      <span class="box-icon">⚠️</span>
+      <div><h5>Inventory Race Condition</h5>
+      <p>Two users add the last item to cart simultaneously. Solve with: <strong>Optimistic locking</strong> (check version on checkout), or <strong>Soft reservation</strong> (reserve for 15 mins on add-to-cart, release on expiry/abandonment).</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="shopping-design">
+    <div class="diagram">
+      <div class="diag-title">Class Structure</div>
+      User → has one → Cart<br/>
+      Cart → has many → CartItem<br/>
+      CartItem → references → Product<br/><br/>
+      Product<br/>
+      &nbsp;├── productId, name, description<br/>
+      &nbsp;├── basePrice: double<br/>
+      &nbsp;└── inventory: int<br/><br/>
+      &lt;&lt;interface&gt;&gt; DiscountStrategy<br/>
+      &nbsp;├── CouponDiscount(couponCode, %off)<br/>
+      &nbsp;├── BulkDiscount(minQty, %off)<br/>
+      &nbsp;└── SeasonalDiscount(startDate, endDate, %off)<br/><br/>
+      PricingEngine<br/>
+      &nbsp;└── applyDiscounts(cart, List&lt;DiscountStrategy&gt;): double<br/><br/>
+      Order (immutable snapshot)<br/>
+      &nbsp;├── orderId, userId, timestamp<br/>
+      &nbsp;├── items: List&lt;OrderItem&gt; (frozen price)<br/>
+      &nbsp;└── totalAmount, status
+    </div>
+    <div class="g2">
+      <div class="gc"><h5>Patterns</h5><ul><li>Strategy — Discount algorithms</li><li>Decorator — Stack multiple discounts</li><li>Command — Cart operations (undo/redo)</li><li>Observer — Inventory updates</li></ul></div>
+      <div class="gc"><h5>Order Status Flow</h5><p>PENDING → PAYMENT_INITIATED → PAYMENT_SUCCESS → PROCESSING → SHIPPED → DELIVERED<br/>At any point: → CANCELLED → REFUNDED</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="shopping-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Cart + Pricing Engine</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">class</span> <span class="cl">CartItem</span> {
+    <span class="k">private</span> <span class="cl">Product</span> product;
+    <span class="k">private int</span> quantity;
+
+    <span class="k">public double</span> <span class="fn">getSubtotal</span>() {
+        <span class="k">return</span> product.getBasePrice() * quantity;
+    }
+}
+
+<span class="k">class</span> <span class="cl">Cart</span> {
+    <span class="k">private</span> <span class="t">String</span> userId;
+    <span class="k">private</span> Map&lt;<span class="t">String</span>, <span class="cl">CartItem</span>&gt; items = <span class="k">new</span> LinkedHashMap&lt;&gt;();
+
+    <span class="k">public void</span> <span class="fn">addItem</span>(<span class="cl">Product</span> p, <span class="t">int</span> qty) {
+        items.merge(p.getId(),
+            <span class="k">new</span> <span class="fn">CartItem</span>(p, qty),
+            (existing, newItem) -&gt; { existing.addQty(qty); <span class="k">return</span> existing; });
+    }
+
+    <span class="k">public double</span> <span class="fn">getTotal</span>() {
+        <span class="k">return</span> items.values().stream()
+            .mapToDouble(<span class="cl">CartItem</span>::getSubtotal).sum();
+    }
+}
+
+<span class="k">interface</span> <span class="cl">DiscountStrategy</span> {
+    <span class="t">double</span> <span class="fn">apply</span>(<span class="cl">Cart</span> cart, <span class="t">double</span> currentTotal);
+}
+
+<span class="k">class</span> <span class="cl">CouponDiscount</span> <span class="k">implements</span> <span class="cl">DiscountStrategy</span> {
+    <span class="k">private</span> <span class="t">String</span> code; <span class="k">private double</span> pct;
+    <span class="k">public double</span> <span class="fn">apply</span>(<span class="cl">Cart</span> cart, <span class="t">double</span> total) {
+        <span class="k">return</span> total * (<span class="n">1</span> - pct / <span class="n">100</span>);
+    }
+}
+
+<span class="k">class</span> <span class="cl">PricingEngine</span> {
+    <span class="k">public double</span> <span class="fn">calculateFinalPrice</span>(<span class="cl">Cart</span> cart, List&lt;<span class="cl">DiscountStrategy</span>&gt; strategies) {
+        <span class="t">double</span> total = cart.getTotal();
+        <span class="k">for</span> (<span class="cl">DiscountStrategy</span> s : strategies)
+            total = s.apply(cart, total);
+        <span class="k">return</span> total;
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="shopping-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle cart persistence across sessions?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Guest carts: store in cookie or localStorage (client-side). Logged-in carts: persist to DB (userId → cart). On login, merge guest cart with user cart. Use Redis for cart storage (TTL-based expiry for abandoned carts, fast reads).</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle inventory management and prevent overselling?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Two approaches: <strong>Soft reservation</strong> — reserve on add-to-cart (decrement soft_reserved, release after 15min TTL). <strong>Hard deduction</strong> — only deduct on successful payment. Use DB-level transactions with SELECT FOR UPDATE or optimistic locking (version number) to prevent race conditions.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you implement a "buy 2 get 1 free" discount?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Create a <code>BulkDiscountStrategy</code> that checks per-product quantity in cart. For qty=3 of same product, apply free unit: <code>effectiveQty = qty - qty/3</code>. Return <code>effectiveQty * unitPrice</code>. This can be generalized as a configurable rule: minQty=3, freeItems=1.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you ensure order idempotency? (double-click on "Place Order")</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Generate a unique <strong>idempotency key</strong> (UUID) on the "Place Order" button click. Send it with the API request. Server checks if this key exists in a <code>processedOrders</code> set (Redis/DB). If found, return the existing order response. If not, process and store the key with the result.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 08 HOTEL ═══════════════════ -->
+<div class="card visible" id="card-hotel" data-level="intermediate">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">08</span><span class="level-badge lint">Intermediate</span><span class="ptag">State Machine</span><span class="ptag">Strategy</span><span class="ptag">Search</span></div>
+  <h2>Hotel Booking System</h2>
+  <p class="ch-desc">Design a hotel room booking system supporting room search by dates/type, reservation management, check-in/check-out, pricing rules, and cancellation policies.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'hotel','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'hotel','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'hotel','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'hotel','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="hotel-explain">
+    <div class="stitle">Core Entities & Requirements</div>
+    <ul class="bl">
+      <li><strong>Hotel:</strong> Rooms organized by type (Single, Double, Suite). Multiple hotels in a chain.</li>
+      <li><strong>Room Availability:</strong> Calendar-based — a room is available if no confirmed booking overlaps the requested dates.</li>
+      <li><strong>Booking Lifecycle:</strong> REQUESTED → CONFIRMED → CHECKED_IN → CHECKED_OUT | CANCELLED.</li>
+      <li><strong>Pricing:</strong> Dynamic pricing based on season, room type, days ahead of booking, occupancy rate.</li>
+      <li><strong>Cancellation Policy:</strong> Free until 24h before; 50% charge within 24h; no refund same day.</li>
+    </ul>
+    <div class="box approach">
+      <span class="box-icon">🏨</span>
+      <div><h5>Availability Check — Most Important</h5>
+      <p>Store bookings as date intervals. For a room, "available on dates [checkIn, checkOut)" means NO existing booking overlaps. Overlap condition: <code>existing.checkIn &lt; requested.checkOut AND existing.checkOut &gt; requested.checkIn</code>. Use interval trees for O(log n) overlap queries at scale.</p></div>
+    </div>
+    <div class="diagram">
+      <div class="diag-title">Date Overlap Detection</div>
+      Existing:  |----[checkIn1 ←→ checkOut1]----|<br/>
+      Request:            |--[checkIn2 ←→ checkOut2]--| → OVERLAP<br/>
+      Request:   |--[in2 → out2]--|                    → NO OVERLAP<br/>
+      Request:                         |--[in2→out2]--| → NO OVERLAP<br/><br/>
+      Overlap iff: checkIn2 &lt; checkOut1 AND checkOut2 &gt; checkIn1
+    </div>
+  </div>
+
+  <div class="panel" id="hotel-design">
+    <div class="diagram">
+      <div class="diag-title">Class Diagram</div>
+      Hotel<br/>
+      &nbsp;├── rooms: List&lt;Room&gt;<br/>
+      &nbsp;└── searchAvailableRooms(checkIn, checkOut, type): List&lt;Room&gt;<br/><br/>
+      Room<br/>
+      &nbsp;├── roomNumber, type: RoomType, pricePerNight<br/>
+      &nbsp;├── amenities: Set&lt;Amenity&gt;<br/>
+      &nbsp;└── bookings: List&lt;Booking&gt;<br/><br/>
+      Booking<br/>
+      &nbsp;├── bookingId, guest: Guest<br/>
+      &nbsp;├── room: Room<br/>
+      &nbsp;├── checkIn, checkOut: LocalDate<br/>
+      &nbsp;├── status: BookingStatus<br/>
+      &nbsp;└── totalAmount: double<br/><br/>
+      &lt;&lt;interface&gt;&gt; PricingStrategy<br/>
+      &nbsp;├── SeasonalPricing<br/>
+      &nbsp;├── DynamicPricing (based on occupancy %)<br/>
+      &nbsp;└── EarlyBirdPricing<br/><br/>
+      &lt;&lt;interface&gt;&gt; CancellationPolicy<br/>
+      &nbsp;├── FreeCancellation<br/>
+      &nbsp;├── PartialRefundPolicy<br/>
+      &nbsp;└── NonRefundablePolicy
+    </div>
+  </div>
+
+  <div class="panel" id="hotel-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Availability + Booking</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">enum</span> <span class="cl">RoomType</span> { SINGLE, DOUBLE, SUITE }
+<span class="k">enum</span> <span class="cl">BookingStatus</span> { REQUESTED, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED }
+
+<span class="k">class</span> <span class="cl">Room</span> {
+    <span class="k">private int</span> roomNumber;
+    <span class="k">private</span> <span class="cl">RoomType</span> type;
+    <span class="k">private double</span> basePrice;
+    <span class="k">private</span> List&lt;<span class="cl">Booking</span>&gt; bookings = <span class="k">new</span> ArrayList&lt;&gt;();
+
+    <span class="k">public boolean</span> <span class="fn">isAvailable</span>(LocalDate checkIn, LocalDate checkOut) {
+        <span class="k">return</span> bookings.stream()
+            .filter(b -&gt; b.getStatus() == <span class="cl">BookingStatus</span>.CONFIRMED
+                      || b.getStatus() == <span class="cl">BookingStatus</span>.CHECKED_IN)
+            .noneMatch(b -&gt;
+                checkIn.isBefore(b.getCheckOut()) &amp;&amp;
+                checkOut.isAfter(b.getCheckIn())
+            );
+    }
+}
+
+<span class="k">interface</span> <span class="cl">CancellationPolicy</span> {
+    <span class="t">double</span> <span class="fn">calculateRefund</span>(<span class="cl">Booking</span> booking);
+}
+
+<span class="k">class</span> <span class="cl">StandardPolicy</span> <span class="k">implements</span> <span class="cl">CancellationPolicy</span> {
+    <span class="k">public double</span> <span class="fn">calculateRefund</span>(<span class="cl">Booking</span> b) {
+        <span class="t">long</span> hoursUntilCheckIn = ChronoUnit.HOURS
+            .between(LocalDateTime.now(),
+                     b.getCheckIn().atStartOfDay());
+        <span class="k">if</span> (hoursUntilCheckIn &gt; <span class="n">24</span>) <span class="k">return</span> b.getTotalAmount(); <span class="cm">// full</span>
+        <span class="k">if</span> (hoursUntilCheckIn &gt; <span class="n">0</span>)  <span class="k">return</span> b.getTotalAmount() * <span class="n">0.5</span>;
+        <span class="k">return</span> <span class="n">0</span>;
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="hotel-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle two users booking the same room for the same dates simultaneously?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Use <strong>DB-level locking</strong>: <code>SELECT * FROM rooms WHERE roomId=X FOR UPDATE</code> within a transaction. Or <strong>optimistic locking</strong>: add a <code>version</code> field; on update, check version matches; if not, retry. In-memory: use <code>synchronized</code> on the room object or <code>ReentrantLock</code>.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How would you implement dynamic pricing (prices increase as occupancy rises)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Calculate occupancy rate: <code>bookedRooms / totalRooms</code>. Apply multiplier: <code>price = basePrice × (1 + occupancyRate × factor)</code>. Recalculate in real-time on each search query. Use <code>DynamicPricingStrategy</code> implementing <code>PricingStrategy</code> interface. Also factor in: day of week, season, proximity to check-in date.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you scale room availability search across thousands of hotels?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Pre-compute availability as a bitmap per room (one bit per day for next 365 days). Store in Redis. Availability check = bitwise AND on date range = O(1). On booking/cancellation, update the bitmap atomically. Use read replicas for search, write to primary.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle room upgrades at check-in?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Create an <code>UpgradeService</code>: on check-in, check if a higher-tier room is available. If yes and hotel policy allows, offer upgrade (free or paid). Capture guest preference at booking time. Use Strategy for upgrade decision logic: <code>FreeUpgradeStrategy</code> (random), <code>LoyaltyUpgradeStrategy</code> (based on points).</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ 09 FOOD DELIVERY ═══════════════════ -->
+<div class="card visible" id="card-food" data-level="intermediate">
+<div class="card-header">
+  <div class="ch-meta"><span class="ch-num">09</span><span class="level-badge lint">Intermediate</span><span class="ptag">State Machine</span><span class="ptag">Observer</span><span class="ptag">Strategy</span><span class="ptag">Matching</span></div>
+  <h2>Food Delivery App (Zomato/Swiggy)</h2>
+  <p class="ch-desc">Design a food delivery platform supporting restaurant listing, menu management, order placement, delivery partner assignment, real-time order tracking, and rating system.</p>
+</div>
+<div class="card-body">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'food','explain')">Explanation</div>
+    <div class="tab" onclick="switchTab(this,'food','design')">Class Design</div>
+    <div class="tab" onclick="switchTab(this,'food','code')">Code</div>
+    <div class="tab" onclick="switchTab(this,'food','qa')">Interview Q&A</div>
+  </div>
+
+  <div class="panel active" id="food-explain">
+    <div class="stitle">Actors & Core Flows</div>
+    <ul class="bl">
+      <li><strong>Customer:</strong> Browse restaurants → add to cart → place order → track delivery → rate.</li>
+      <li><strong>Restaurant:</strong> Manage menu/pricing → receive orders → accept/reject → mark ready.</li>
+      <li><strong>Delivery Partner:</strong> Go online → receive assignment → pick up → deliver → go offline.</li>
+    </ul>
+    <div class="diagram">
+      <div class="diag-title">Order State Machine</div>
+      [PLACED] → Restaurant accepts → [ACCEPTED]<br/>
+      [ACCEPTED] → Delivery partner assigned → [PREPARING]<br/>
+      [PREPARING] → Food ready → [READY_FOR_PICKUP]<br/>
+      [READY_FOR_PICKUP] → Partner picks up → [OUT_FOR_DELIVERY]<br/>
+      [OUT_FOR_DELIVERY] → Delivered → [DELIVERED]<br/>
+      [PLACED/ACCEPTED/PREPARING] → Cancel → [CANCELLED]<br/>
+      At each transition: notify Customer + Partner (Observer)
+    </div>
+    <div class="box approach">
+      <span class="box-icon">🚴</span>
+      <div><h5>Delivery Partner Assignment — Most Interesting Part</h5>
+      <p>When order is ready, find nearest available delivery partner. Use a <strong>geospatial index</strong> (geohash or quadtree). Filter by: online status, not currently delivering, within 3km radius. Assign using Strategy: <strong>NearestFirstStrategy</strong>, <strong>LoadBalancedStrategy</strong>, or <strong>BidBasedStrategy</strong>.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="food-design">
+    <div class="diagram">
+      <div class="diag-title">Complete Class Hierarchy</div>
+      User (abstract)<br/>
+      &nbsp;├── Customer<br/>
+      &nbsp;├── RestaurantOwner<br/>
+      &nbsp;└── DeliveryPartner (has: location, status, currentOrder)<br/><br/>
+      Restaurant<br/>
+      &nbsp;├── menu: List&lt;MenuCategory&gt;<br/>
+      &nbsp;└── MenuCategory → List&lt;MenuItem&gt;<br/><br/>
+      MenuItem<br/>
+      &nbsp;├── itemId, name, price, isAvailable<br/>
+      &nbsp;└── customizations: List&lt;Customization&gt;<br/><br/>
+      Cart → Order<br/>
+      Order<br/>
+      &nbsp;├── orderId, customer, restaurant<br/>
+      &nbsp;├── items: List&lt;OrderItem&gt;<br/>
+      &nbsp;├── status: OrderStatus (state machine)<br/>
+      &nbsp;├── deliveryPartner: DeliveryPartner<br/>
+      &nbsp;└── timeline: List&lt;StatusChange&gt;<br/><br/>
+      &lt;&lt;interface&gt;&gt; PartnerAssignmentStrategy<br/>
+      &lt;&lt;interface&gt;&gt; OrderNotificationService (Observer)<br/>
+      Rating: Customer rates Food + Delivery separately
+    </div>
+    <div class="g2">
+      <div class="gc"><h5>Real-time Tracking</h5><p>DeliveryPartner sends GPS update every 5s. Use WebSocket for push to customer app. Store location in Redis (fast read). Track route as list of coordinates.</p></div>
+      <div class="gc"><h5>ETA Calculation</h5><p>ETA = prepTime + (distance / avgSpeed) + buffer. Use Google Maps API for real-time traffic. Recalculate dynamically as partner moves.</p></div>
+    </div>
+  </div>
+
+  <div class="panel" id="food-code">
+    <div class="cb"><div class="cb-top"><span class="cb-lbl">Java — Order + Assignment</span><button class="cpbtn" onclick="cp(this)">copy</button></div><pre>
+<span class="k">interface</span> <span class="cl">OrderObserver</span> {
+    <span class="k">void</span> <span class="fn">onStatusChanged</span>(<span class="cl">Order</span> order, <span class="cl">OrderStatus</span> newStatus);
+}
+
+<span class="k">class</span> <span class="cl">Order</span> {
+    <span class="k">private</span> <span class="cl">OrderStatus</span> status;
+    <span class="k">private</span> List&lt;<span class="cl">OrderObserver</span>&gt; observers = <span class="k">new</span> ArrayList&lt;&gt;();
+
+    <span class="k">public void</span> <span class="fn">updateStatus</span>(<span class="cl">OrderStatus</span> newStatus) {
+        <span class="k">this</span>.status = newStatus;
+        observers.forEach(o -&gt; o.onStatusChanged(<span class="k">this</span>, newStatus));
+    }
+    <span class="k">public void</span> <span class="fn">addObserver</span>(<span class="cl">OrderObserver</span> o) { observers.add(o); }
+}
+
+<span class="k">interface</span> <span class="cl">PartnerAssignmentStrategy</span> {
+    Optional&lt;<span class="cl">DeliveryPartner</span>&gt; <span class="fn">assign</span>(
+        <span class="cl">Order</span> order,
+        List&lt;<span class="cl">DeliveryPartner</span>&gt; availablePartners
+    );
+}
+
+<span class="k">class</span> <span class="cl">NearestPartnerStrategy</span> <span class="k">implements</span> <span class="cl">PartnerAssignmentStrategy</span> {
+    <span class="k">public</span> Optional&lt;<span class="cl">DeliveryPartner</span>&gt; <span class="fn">assign</span>(
+        <span class="cl">Order</span> order, List&lt;<span class="cl">DeliveryPartner</span>&gt; partners
+    ) {
+        Location restaurantLoc = order.getRestaurant().getLocation();
+        <span class="k">return</span> partners.stream()
+            .filter(<span class="cl">DeliveryPartner</span>::isAvailable)
+            .min(Comparator.comparingDouble(p -&gt;
+                <span class="fn">distance</span>(p.getLocation(), restaurantLoc)));
+    }
+    <span class="k">private double</span> <span class="fn">distance</span>(<span class="cl">Location</span> a, <span class="cl">Location</span> b) {
+        <span class="cm">// Haversine formula for lat/lng distance</span>
+        <span class="k">return</span> Math.sqrt(
+            Math.pow(a.lat - b.lat, <span class="n">2</span>) +
+            Math.pow(a.lng - b.lng, <span class="n">2</span>));
+    }
+}</pre></div>
+  </div>
+
+  <div class="panel" id="food-qa">
+    <div class="qa-list">
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle restaurant rejection of an order?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Restaurant has a time window (e.g., 2 min) to accept. If rejected or timeout: auto-cancel and refund. Notify customer. Track rejection rate per restaurant — high rejection rate → lower ranking in search results, eventually suspend restaurant.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle a delivery partner going offline mid-delivery?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Heartbeat mechanism: partner app sends ping every 30s. If missed 3 pings → mark offline. System runs a background <code>PartnerMonitorService</code>. For active deliveries: wait 5 min (partner may have connectivity issues), then re-assign to another partner. Order status stays PICKED_UP.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How does the surge pricing work (like Uber Surge)?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Monitor supply/demand ratio per zone per time window. <code>surgeFactor = demandRate / supplyRate</code>. If ratio > threshold (e.g., 1.5), apply surge multiplier to delivery fee. Geohash the map into zones. Update surge factors every few minutes using a background job. Notify customer before checkout.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you design the rating system? Can a customer change their rating?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Allow rating within 24h of delivery. Separate ratings for food (→ restaurant) and delivery (→ partner). Store as <code>Rating(orderId, raterId, ratedEntityId, score, comment, timestamp)</code>. Allow one edit within 24h. Aggregate rating = rolling average of last N ratings (e.g., 1000). Real-time update via event streaming.</p></div></div>
+      <div class="qa"><div class="qa-q" onclick="toggleQA(this)"><span class="qa-q-text">How do you handle large orders or group orders splitting across multiple delivery partners?</span><span class="qa-icon">+</span></div><div class="qa-a"><p>Split large order into sub-orders at the restaurant level (different restaurants). Each sub-order gets its own delivery partner. Aggregate at the customer side — show multiple delivery tracking cards. For single restaurant large orders: use a partner with larger vehicle type.</p></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+</main>
+</div>
+
+<script>
+// Progress
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement;
+  document.getElementById('pb').style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+});
+
+// Tab switching
+function switchTab(el, cardId, tabId) {
+  const card = document.getElementById('card-'+cardId);
+  card.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  card.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(cardId+'-'+tabId).classList.add('active');
+}
+
+// Filter
+function filterAll(){
+  document.querySelectorAll('.card').forEach(c=>c.classList.add('visible'));
+  document.querySelectorAll('.tnav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tnav-btn')[0].classList.add('active');
+}
+function filterLevel(level){
+  document.querySelectorAll('.card').forEach(c=>{
+    c.classList.toggle('visible', c.dataset.level===level);
+  });
+  document.querySelectorAll('.tnav-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// Navigate to card
+function goTo(id){
+  const card=document.getElementById('card-'+id);
+  if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('aside a').forEach(a=>a.classList.remove('active'));
+  const links=document.querySelectorAll('aside a');
+  const names=['stack','lru','hashmap','ratelimiter','parking','library','shopping','hotel','food'];
+  const i=names.indexOf(id);
+  if(i>=0) links[i].classList.add('active');
+}
+
+// Scrollspy
+const cards=document.querySelectorAll('.card');
+const sideLinks=document.querySelectorAll('aside a');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id.replace('card-','');
+      const names=['stack','lru','hashmap','ratelimiter','parking','library','shopping','hotel','food'];
+      const i=names.indexOf(id);
+      sideLinks.forEach(l=>l.classList.remove('active'));
+      if(i>=0) sideLinks[i].classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -60% 0px'});
+cards.forEach(c=>obs.observe(c));
+
+// Toggle Q&A
+function toggleQA(el){
+  const qa=el.parentElement;
+  qa.classList.toggle('open');
+}
+
+// Copy
+function cp(btn){
+  const text=btn.closest('.cb').querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓';btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent='copy';btn.classList.remove('ok');},1800);
+  });
+}
+</script>
+</body>
+</html>
